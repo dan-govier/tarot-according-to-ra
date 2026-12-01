@@ -3,25 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="dark light">
-    <meta name="theme-color" content="#17130F">
     <title>The Tarot According to Ra</title>
-    <!-- Google Fonts: Archivo Black for headers, Source Serif 4 for body text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cinzel:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..900;1,8..60,300..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
-<body class="dark-mode">
+<body>
     <!-- Navigation Header -->
     <header class="app-header">
         <button id="home-button" class="header-button">
-            <span class="home-icon">◉</span>
+            <span class="home-icon">◈</span>
             <span class="home-text">HOME</span>
         </button>
-        
+
         <h1 class="app-title">THE TAROT ACCORDING TO RA</h1>
-        
+
         <button id="theme-toggle" class="header-button theme-toggle">
             <span class="sun-icon">☀</span>
             <span class="moon-icon">☾</span>
@@ -32,17 +29,19 @@
     <div id="app-container">
         <!-- View 1: Grid View -->
         <div id="grid-view" class="view active">
+            <!-- Deck selector for main grid -->
             <div class="grid-deck-selector">
-                <label for="grid-deck-slider">Deck:</label>
-                <input type="range" id="grid-deck-slider" min="0" max="2" value="0" step="1">
-                <div class="deck-labels">
-                    <span>Ra/Fathman</span>
-                    <span>RWS</span>
-                    <span>Thoth</span>
+                <label>Deck Comparison:</label>
+                <div class="slider-container">
+                    <input type="range" id="grid-deck-slider" min="0" max="2" value="0" step="1">
+                    <div class="deck-labels">
+                        <span>Ra</span>
+                        <span>RWS</span>
+                        <span>Thoth</span>
+                    </div>
                 </div>
             </div>
-            
-            <div class="grid-scroll">
+
             <div class="grid-header">
                 <div class="spacer"></div>
                 <div class="column-header">Matrix</div>
@@ -53,102 +52,101 @@
                 <div class="column-header">Transformation</div>
                 <div class="column-header">Great Way</div>
             </div>
-            
+
             <div class="grid-content">
                 <!-- Row 1: MIND -->
                 <div class="row-header">Mind</div>
                 <div class="card-cell" data-archetype="1" data-cycle="mind" data-position="matrix">
-                    <img src="public/images/tarot/ra/thumb/magician.webp" width="300" height="493" decoding="async" alt="The Magician">
+                    <img src="public/images/tarot/ra/magician.png" alt="The Magician">
                     <span class="card-name">Magician</span>
                 </div>
                 <div class="card-cell" data-archetype="2" data-cycle="mind" data-position="potentiator">
-                    <img src="public/images/tarot/ra/thumb/high-priestess.webp" width="300" height="493" decoding="async" alt="The High Priestess">
+                    <img src="public/images/tarot/ra/high-priestess.png" alt="The High Priestess">
                     <span class="card-name">Priestess</span>
                 </div>
                 <div class="card-cell" data-archetype="3" data-cycle="mind" data-position="catalyst">
-                    <img src="public/images/tarot/ra/thumb/empress.webp" width="300" height="493" decoding="async" alt="The Empress">
+                    <img src="public/images/tarot/ra/empress.png" alt="The Empress">
                     <span class="card-name">Empress</span>
                 </div>
                 <div class="card-cell" data-archetype="4" data-cycle="mind" data-position="experience">
-                    <img src="public/images/tarot/ra/thumb/emperor.webp" width="300" height="493" decoding="async" alt="The Emperor">
+                    <img src="public/images/tarot/ra/emperor.png" alt="The Emperor">
                     <span class="card-name">Emperor</span>
                 </div>
                 <div class="card-cell" data-archetype="5" data-cycle="mind" data-position="significator">
-                    <img src="public/images/tarot/ra/thumb/hierophant.webp" width="300" height="493" decoding="async" alt="The Hierophant">
+                    <img src="public/images/tarot/ra/hierophant.png" alt="The Hierophant">
                     <span class="card-name">Hierophant</span>
                 </div>
                 <div class="card-cell" data-archetype="6" data-cycle="mind" data-position="transformation">
-                    <img src="public/images/tarot/ra/thumb/lovers.webp" width="300" height="493" decoding="async" alt="The Two Paths">
+                    <img src="public/images/tarot/ra/lovers.png" alt="The Two Paths">
                     <span class="card-name">Two Paths</span>
                 </div>
                 <div class="card-cell" data-archetype="7" data-cycle="mind" data-position="great-way">
-                    <img src="public/images/tarot/ra/thumb/chariot.webp" width="300" height="493" decoding="async" alt="The Chariot">
+                    <img src="public/images/tarot/ra/chariot.png" alt="The Chariot">
                     <span class="card-name">Chariot</span>
                 </div>
 
                 <!-- Row 2: BODY -->
                 <div class="row-header">Body</div>
                 <div class="card-cell" data-archetype="8" data-cycle="body" data-position="matrix">
-                    <img src="public/images/tarot/ra/thumb/justice.webp" width="300" height="493" decoding="async" alt="Justice">
+                    <img src="public/images/tarot/ra/justice.png" alt="Justice">
                     <span class="card-name">Justice</span>
                 </div>
                 <div class="card-cell" data-archetype="9" data-cycle="body" data-position="potentiator">
-                    <img src="public/images/tarot/ra/thumb/sage.webp" width="300" height="493" decoding="async" alt="The Sage">
+                    <img src="public/images/tarot/ra/sage.png" alt="The Sage">
                     <span class="card-name">Sage</span>
                 </div>
                 <div class="card-cell" data-archetype="10" data-cycle="body" data-position="catalyst">
-                    <img src="public/images/tarot/ra/thumb/wheel.webp" width="300" height="493" decoding="async" alt="Wheel of Fortune">
+                    <img src="public/images/tarot/ra/wheel.png" alt="Wheel of Fortune">
                     <span class="card-name">Wheel</span>
                 </div>
                 <div class="card-cell" data-archetype="11" data-cycle="body" data-position="experience">
-                    <img src="public/images/tarot/ra/thumb/enchantress.webp" width="300" height="493" decoding="async" alt="The Enchantress">
+                    <img src="public/images/tarot/ra/enchantress.png" alt="The Enchantress">
                     <span class="card-name">Enchantress</span>
                 </div>
                 <div class="card-cell" data-archetype="12" data-cycle="body" data-position="significator">
-                    <img src="public/images/tarot/ra/thumb/hangedman.webp" width="300" height="493" decoding="async" alt="The Martyr">
+                    <img src="public/images/tarot/ra/hangedman.png" alt="The Martyr">
                     <span class="card-name">Martyr</span>
                 </div>
                 <div class="card-cell" data-archetype="13" data-cycle="body" data-position="transformation">
-                    <img src="public/images/tarot/ra/thumb/death.webp" width="300" height="493" decoding="async" alt="Death">
+                    <img src="public/images/tarot/ra/death.png" alt="Death">
                     <span class="card-name">Death</span>
                 </div>
                 <div class="card-cell" data-archetype="14" data-cycle="body" data-position="great-way">
-                    <img src="public/images/tarot/ra/thumb/alchemist.webp" width="300" height="493" decoding="async" alt="The Alchemist">
+                    <img src="public/images/tarot/ra/alchemist.png" alt="The Alchemist">
                     <span class="card-name">Alchemist</span>
                 </div>
 
                 <!-- Row 3: SPIRIT -->
                 <div class="row-header">Spirit</div>
                 <div class="card-cell" data-archetype="15" data-cycle="spirit" data-position="matrix">
-                    <img src="public/images/tarot/ra/thumb/devil.webp" width="300" height="493" decoding="async" alt="The Devil">
+                    <img src="public/images/tarot/ra/devil.png" alt="The Devil">
                     <span class="card-name">Devil</span>
                 </div>
                 <div class="card-cell" data-archetype="16" data-cycle="spirit" data-position="potentiator">
-                    <img src="public/images/tarot/ra/thumb/lightning.webp" width="300" height="493" decoding="async" alt="Lightning Struck Tower">
+                    <img src="public/images/tarot/ra/lightning.png" alt="Lightning Struck Tower">
                     <span class="card-name">Tower</span>
                 </div>
                 <div class="card-cell" data-archetype="17" data-cycle="spirit" data-position="catalyst">
-                    <img src="public/images/tarot/ra/thumb/star.webp" width="300" height="493" decoding="async" alt="The Star">
+                    <img src="public/images/tarot/ra/star.png" alt="The Star">
                     <span class="card-name">Star</span>
                 </div>
                 <div class="card-cell" data-archetype="18" data-cycle="spirit" data-position="experience">
-                    <img src="public/images/tarot/ra/thumb/moon.webp" width="300" height="493" decoding="async" alt="The Moon">
+                    <img src="public/images/tarot/ra/moon.png" alt="The Moon">
                     <span class="card-name">Moon</span>
                 </div>
                 <div class="card-cell" data-archetype="19" data-cycle="spirit" data-position="significator">
-                    <img src="public/images/tarot/ra/thumb/sun.webp" width="300" height="493" decoding="async" alt="The Sun">
+                    <img src="public/images/tarot/ra/sun.png" alt="The Sun">
                     <span class="card-name">Sun</span>
                 </div>
                 <div class="card-cell" data-archetype="20" data-cycle="spirit" data-position="transformation">
-                    <img src="public/images/tarot/ra/thumb/judgment.webp" width="300" height="493" decoding="async" alt="Awakening">
+                    <img src="public/images/tarot/ra/judgement.png" alt="Awakening">
                     <span class="card-name">Awakening</span>
                 </div>
                 <div class="card-cell" data-archetype="21" data-cycle="spirit" data-position="great-way">
-                    <img src="public/images/tarot/ra/thumb/world.webp" width="300" height="493" decoding="async" alt="The World">
+                    <img src="public/images/tarot/ra/world.png" alt="The World">
                     <span class="card-name">World</span>
                 </div>
             </div>
-            </div><!-- /grid-scroll -->
         </div>
 
         <!-- View 2: Focused View (Cycle or Position) -->
@@ -177,9 +175,9 @@
                         <span>Thoth</span>
                     </div>
                 </div>
-                
+
                 <div class="card-image-container">
-                    <div class="card-plate"><img id="detail-card-image" src="" alt=""></div>
+                    <img id="detail-card-image" src="" alt="">
                 </div>
             </div>
 
@@ -203,21 +201,18 @@
                 <div id="distortions-section"></div>
 
                 <h3>Jungian Analysis</h3>
-                <div id="jungian-analysis"></div>
+                <div id="jungian-section"></div>
 
                 <h3>Lacanian Psychoanalysis</h3>
-                <div id="lacanian-analysis"></div>
-
-                <h3>Sources</h3>
-                <div id="card-sources"></div>
+                <div id="lacanian-section"></div>
             </div>
         </div>
     </div>
 
-    <!-- The Fool - bottom -->
+    <!-- The Fool - bottom only -->
     <div id="fool-bottom" class="fool-container">
         <div class="card-small" data-archetype="22">
-            <img src="public/images/tarot/ra/thumb/fool.webp" width="300" height="493" decoding="async" alt="The Fool">
+            <img src="public/images/tarot/ra/fool.png" alt="The Fool">
             <p>The Fool - The Choice</p>
         </div>
     </div>
