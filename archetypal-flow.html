@@ -446,19 +446,21 @@
         /* Narration overlay during play */
         .narration {
             position: absolute;
-            bottom: 20px;
+            bottom: 15px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(10, 10, 26, 0.95);
+            background: rgba(10, 10, 26, 0.97);
             border: 1px solid #00ffff;
             border-radius: 8px;
-            padding: 15px 25px;
-            max-width: 80%;
+            padding: 12px 20px;
+            width: 90%;
+            max-width: 600px;
             text-align: center;
             opacity: 0;
             transition: opacity 0.5s ease;
             pointer-events: none;
             z-index: 10;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
         }
 
         .narration.visible {
@@ -467,16 +469,143 @@
 
         .narration-text {
             color: #e8e8ff;
-            font-size: 1rem;
-            line-height: 1.5;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
 
         .narration-step {
             color: #00ffff;
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             margin-top: 8px;
             letter-spacing: 2px;
+        }
+
+        /* Card Popup Modal */
+        .card-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(5, 5, 15, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .card-modal.visible {
+            display: flex;
+        }
+
+        .card-modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #12122a 100%);
+            border: 2px solid;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .card-modal-content.mind {
+            border-color: #ff3366;
+            box-shadow: 0 0 40px rgba(255, 51, 102, 0.3);
+        }
+
+        .card-modal-content.body {
+            border-color: #33ff66;
+            box-shadow: 0 0 40px rgba(51, 255, 102, 0.3);
+        }
+
+        .card-modal-content.spirit {
+            border-color: #cc33ff;
+            box-shadow: 0 0 40px rgba(204, 51, 255, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: 1px solid #a8a8cc;
+            color: #a8a8cc;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            border-color: #e8e8ff;
+            color: #e8e8ff;
+            transform: rotate(90deg);
+        }
+
+        .modal-cycle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .modal-cycle.mind { color: #ff3366; }
+        .modal-cycle.body { color: #33ff66; }
+        .modal-cycle.spirit { color: #cc33ff; }
+
+        .modal-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #00ffff;
+            margin-bottom: 8px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .modal-position {
+            color: #a8a8cc;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .modal-description {
+            color: #e8e8ff;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        .modal-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-link:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
         }
 
         /* Navigation link */
@@ -533,6 +662,15 @@
             .info-panel p { font-size: 0.85rem; }
             .legend { gap: 8px; }
             .legend-item { font-size: 0.7rem; }
+            .narration {
+                width: 95%;
+                padding: 10px 15px;
+                bottom: 10px;
+            }
+            .narration-text { font-size: 0.8rem; }
+            .narration-step { font-size: 0.65rem; }
+            .card-modal-content { padding: 20px; }
+            .modal-title { font-size: 1.2rem; }
         }
     </style>
 </head>
@@ -890,7 +1028,152 @@
         </div>
     </div>
 
+    <!-- Card Popup Modal -->
+    <div class="card-modal" id="card-modal">
+        <div class="card-modal-content" id="modal-content">
+            <button class="modal-close" id="modal-close">×</button>
+            <div class="modal-cycle" id="modal-cycle"></div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p class="modal-position" id="modal-position"></p>
+            <p class="modal-description" id="modal-description"></p>
+            <a href="#" class="modal-link" id="modal-link">View Full Card Details →</a>
+        </div>
+    </div>
+
     <script>
+        // Card details for popups
+        const cardDetails = {
+            // Mind Cycle
+            'The Magician': {
+                cycle: 'mind',
+                position: 'Matrix of the Mind',
+                archetype: 1,
+                description: 'The Magician represents the conscious mind—aware, reaching, desiring. Full of will but needing the treasures of the subconscious to work with. The right hand reaches upward to draw down power; the left points down to manifest. This is the "I" that seeks, the active principle of consciousness beginning its journey.'
+            },
+            'High Priestess': {
+                cycle: 'mind',
+                position: 'Potentiator of the Mind',
+                archetype: 2,
+                description: 'The High Priestess guards the threshold to the unconscious mind. She holds the scroll of wisdom, veiled behind pillars of duality. All that can be known rests within her domain, waiting to be accessed by the reaching consciousness of the Magician. She is receptive, holding infinite potential.'
+            },
+            'The Empress': {
+                cycle: 'mind',
+                position: 'Catalyst of the Mind',
+                archetype: 3,
+                description: 'The Empress brings catalyst to the mind through the doorway of the subconscious. She represents possibilities made manifest—the experiences that come to us requiring mental processing. Through her abundance, we receive the raw material for conscious evolution.'
+            },
+            'The Emperor': {
+                cycle: 'mind',
+                position: 'Experience of the Mind',
+                archetype: 4,
+                description: 'The Emperor sits upon his throne, having processed and ordered experience. This is the conscious mind after it has worked with catalyst—structured, categorized, understood. He represents the integration of experience into stable mental patterns and understanding.'
+            },
+            'Hierophant': {
+                cycle: 'mind',
+                position: 'Significator of the Mind',
+                archetype: 5,
+                description: 'The Hierophant represents the total self of the mind complex—the one who has both reached and received, processed and integrated. He stands between the pillars, mediating between conscious and unconscious, holding the keys to the mysteries he has earned.'
+            },
+            'The Two Paths': {
+                cycle: 'mind',
+                position: 'Transformation of the Mind',
+                archetype: 6,
+                description: 'At the crossroads, a choice must be made. The figure stands between two paths—Service to Others and Service to Self. This is not mere preference but fundamental orientation. One path must be released to walk the other. The mind transforms through its choice of polarity.'
+            },
+            'The Chariot': {
+                cycle: 'mind',
+                position: 'Great Way of the Mind',
+                archetype: 7,
+                description: 'The Chariot moves forward, sphinxes pulling in harmony after the choice has been made at Transformation. This is the mind in motion on its chosen path—conquering, progressing, expressing the polarity it has chosen. The Great Way of Mind is the ongoing journey of consciousness.'
+            },
+            // Body Cycle
+            'Justice': {
+                cycle: 'body',
+                position: 'Matrix of the Body',
+                archetype: 8,
+                description: 'Justice represents the unbiased body complex—the physical vessel in its balanced, natural state. The sword of discrimination and scales of balance show the body\'s inherent wisdom before catalyst arrives. This is the body as container, ready to receive experience.'
+            },
+            'The Sage': {
+                cycle: 'body',
+                position: 'Potentiator of the Body',
+                archetype: 9,
+                description: 'The Sage (traditionally The Hermit) holds the lantern of inner wisdom within the body. This is the body\'s unconscious knowledge—cellular memory, instinct, the wisdom of billions of years of evolution. The body knows much that the conscious mind has forgotten.'
+            },
+            'Wheel of Fortune': {
+                cycle: 'body',
+                position: 'Catalyst of the Body',
+                archetype: 10,
+                description: 'The Wheel turns, bringing physical catalyst—health, illness, pleasure, pain, all the experiences of embodiment. What happens to the body is catalyst for the soul. The wheel\'s turning reminds us that physical circumstances change, offering opportunities for growth.'
+            },
+            'Enchantress': {
+                cycle: 'body',
+                position: 'Experience of the Body',
+                archetype: 11,
+                description: 'The Enchantress (traditionally Strength) shows the integration of physical experience—the calm mastery of bodily catalyst. She opens the lion\'s mouth, demonstrating the body\'s experience of its own power and limitation, now understood and working in harmony with consciousness.'
+            },
+            'The Hanged Man': {
+                cycle: 'body',
+                position: 'Significator of the Body',
+                archetype: 12,
+                description: 'The Hanged Man, suspended between worlds, represents the total self of the body complex. This paradoxical position—sacrifice and illumination, surrender and power—shows the body as a vehicle of consciousness, the cross of matter that spirit inhabits.'
+            },
+            'Death': {
+                cycle: 'body',
+                position: 'Transformation of the Body',
+                archetype: 13,
+                description: 'Death transforms the body through the great changes—not only physical death but all the deaths and rebirths of the body: shedding, renewal, the constant dance of cellular life. Through these transformations, the body is purified and prepared for the Great Way.'
+            },
+            'Temperance': {
+                cycle: 'body',
+                position: 'Great Way of the Body',
+                archetype: 14,
+                description: 'The angel of Temperance pours essence between vessels, showing the body in its Great Way—the constant flow and balance of physical existence, the integration of material and spiritual. This is the body as an instrument of evolution, properly tuned and playing its part.'
+            },
+            // Spirit Cycle
+            'The Devil': {
+                cycle: 'spirit',
+                position: 'Matrix of the Spirit',
+                archetype: 15,
+                description: 'The Devil shows the spirit\'s condition in third density—chained, in darkness, unaware of its true nature. Yet the chains are loose; freedom awaits recognition. This is the spirit that has forgotten itself, believing in limitation while actually being infinite.'
+            },
+            'The Tower': {
+                cycle: 'spirit',
+                position: 'Potentiator of the Spirit',
+                archetype: 16,
+                description: 'The Tower strikes, shattering false structures through lightning illumination. This is how the spirit\'s potential activates—sudden awakening, destruction of illusion, the breaking open that allows light to enter. Traumatic but liberating, the Tower potentiates spiritual growth.'
+            },
+            'The Star': {
+                cycle: 'spirit',
+                position: 'Catalyst of the Spirit',
+                archetype: 17,
+                description: 'The Star pours living waters, bringing hope and inspiration as spiritual catalyst. After the Tower\'s destruction, peace and guidance arrive. This is the catalyst that awakens faith, that calls the spirit to remember its origins in the infinite.'
+            },
+            'The Moon': {
+                cycle: 'spirit',
+                position: 'Experience of the Spirit',
+                archetype: 18,
+                description: 'The Moon illuminates the path through shadow and illusion—the experience of spirit navigating the veiled world. Towers stand as guardians; the path winds between them. This is spiritual experience in a world where truth must be sought through seeming darkness.'
+            },
+            'The Sun': {
+                cycle: 'spirit',
+                position: 'Significator of the Spirit',
+                archetype: 19,
+                description: 'The Sun represents the total self of the spirit complex—radiant, innocent, fully expressed. The child rides freely, walls behind, in full light. This is the spirit that has found itself, the significator of spiritual identity realized and joyfully expressed.'
+            },
+            'Judgement': {
+                cycle: 'spirit',
+                position: 'Transformation of the Spirit',
+                archetype: 20,
+                description: 'Judgement calls the spirit to its final transformation—the great awakening, the call to rise and be evaluated. This is the harvest, the moment when spiritual choice culminates in transformation. The trumpet sounds; the dead rise to new life.'
+            },
+            'The World': {
+                cycle: 'spirit',
+                position: 'Great Way of the Spirit',
+                archetype: 21,
+                description: 'The World shows the spirit\'s Great Way—the dance within the vesica piscis, surrounded by the four creatures. This is completion and continuation, the spirit in its ongoing evolution through density after density. The Great Way of Spirit is the eternal dance of return to the Creator.'
+            }
+        };
+
         const positionData = {
             'matrix': {
                 title: 'THE MATRIX',
@@ -1188,6 +1471,56 @@
             // Schedule next step
             playTimeout = setTimeout(nextStep, 6000);
         }
+
+        // Card popup modal handlers
+        const cardModal = document.getElementById('card-modal');
+        const modalContent = document.getElementById('modal-content');
+        const modalClose = document.getElementById('modal-close');
+
+        function showCardModal(cardName, cycleClass) {
+            const card = cardDetails[cardName];
+            if (!card) return;
+
+            // Update modal content
+            document.getElementById('modal-cycle').textContent = card.cycle.toUpperCase() + ' CYCLE';
+            document.getElementById('modal-cycle').className = 'modal-cycle ' + card.cycle;
+            document.getElementById('modal-title').textContent = cardName;
+            document.getElementById('modal-position').textContent = card.position + ' • Archetype ' + card.archetype;
+            document.getElementById('modal-description').textContent = card.description;
+
+            // Update modal styling
+            modalContent.className = 'card-modal-content ' + card.cycle;
+
+            // Set the link to the main app card view
+            document.getElementById('modal-link').href = 'index.html?card=' + card.archetype;
+
+            // Show modal
+            cardModal.classList.add('visible');
+        }
+
+        function hideCardModal() {
+            cardModal.classList.remove('visible');
+        }
+
+        // Close modal handlers
+        modalClose.addEventListener('click', hideCardModal);
+        cardModal.addEventListener('click', (e) => {
+            if (e.target === cardModal) hideCardModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') hideCardModal();
+        });
+
+        // Delegate click events for card-mini elements
+        document.addEventListener('click', (e) => {
+            const cardMini = e.target.closest('.card-mini');
+            if (cardMini) {
+                const cardName = cardMini.querySelector('.name').textContent;
+                const cycleClass = cardMini.classList.contains('mind') ? 'mind' :
+                                   cardMini.classList.contains('body') ? 'body' : 'spirit';
+                showCardModal(cardName, cycleClass);
+            }
+        });
     </script>
 </body>
 </html>
