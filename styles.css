@@ -4,6 +4,11 @@
     box-sizing: border-box;
 }
 
+/* Global text overflow prevention */
+p, li, span, div, h1, h2, h3, h4, h5, h6 {
+    max-width: 100%;
+}
+
 /* Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
 
@@ -643,7 +648,9 @@ body.dark-mode .sun-icon {
 }
 
 /* Focused view description */
-.focused-description {
+.focused-description,
+.cycle-description,
+.position-description {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -652,6 +659,26 @@ body.dark-mode .sun-icon {
     color: var(--text-secondary);
     font-size: 1rem;
     line-height: 1.8;
+    /* Text overflow handling */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+.cycle-description p,
+.position-description p {
+    margin-bottom: 15px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+.cycle-description p:last-child,
+.position-description p:last-child {
+    margin-bottom: 0;
 }
 
 .focused-description h3 {
@@ -857,6 +884,14 @@ input[type="range"]::-moz-range-thumb {
     margin-bottom: 25px;
     font-size: 1rem;
     font-weight: 400;
+    /* Text overflow handling */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .card-description h4 {
