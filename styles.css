@@ -4,20 +4,12 @@
     box-sizing: border-box;
 }
 
-/* Global text overflow prevention - force all text to stay in containers */
-*, *::before, *::after {
-    word-wrap: break-word !important;
-    overflow-wrap: break-word !important;
-    word-break: break-word !important;
-}
-
+/* Global text containment */
 p, li, span, div, h1, h2, h3, h4, h5, h6, strong, em, b, i {
     max-width: 100%;
-    overflow-wrap: break-word;
-    word-break: break-word;
 }
 
-/* Force containers to clip overflow */
+/* Description containers - allow text to shrink */
 .card-description > div,
 .cycle-description,
 .position-description,
@@ -30,8 +22,10 @@ p, li, span, div, h1, h2, h3, h4, h5, h6, strong, em, b, i {
 #distortions-section,
 #jungian-section,
 #lacanian-section {
-    overflow: hidden !important;
-    max-width: 100% !important;
+    overflow: hidden;
+    max-width: 100%;
+    /* Allow JavaScript to control font-size for fitting */
+    transition: font-size 0.1s ease;
 }
 
 /* Import Google Fonts */
@@ -1190,46 +1184,48 @@ input[type="range"]::-moz-range-thumb {
     }
 
     .card-description h3 {
-        font-size: 0.8rem;
-        padding: 10px 12px;
-        letter-spacing: 0.5px;
+        font-size: 0.7rem;
+        padding: 8px 10px;
+        letter-spacing: 0.3px;
     }
 
     .card-description div {
-        padding: 12px;
-        font-size: 0.8rem;
-        line-height: 1.5;
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-        word-break: break-word;
-        hyphens: auto;
-        -webkit-hyphens: auto;
-        -ms-hyphens: auto;
+        padding: 10px;
+        font-size: clamp(0.6rem, 3vw, 0.75rem);
+        line-height: 1.4;
         max-width: 100%;
         overflow: hidden;
     }
 
     .card-description div p,
     .card-description div li {
-        word-wrap: break-word;
-        overflow-wrap: break-word;
-        word-break: break-word;
-        font-size: 0.8rem;
+        font-size: inherit;
+        margin-bottom: 8px;
+    }
+
+    .card-description h4 {
+        font-size: 0.65rem;
+        margin: 10px 0 5px 0;
     }
 
     .cycle-description,
     .position-description,
     .focused-description {
-        padding: 12px;
-        font-size: 0.75rem;
-        line-height: 1.5;
+        padding: 10px;
+        font-size: clamp(0.55rem, 2.8vw, 0.7rem);
+        line-height: 1.4;
         overflow: hidden;
     }
 
     .cycle-description p,
     .position-description p {
-        font-size: 0.75rem;
-        margin-bottom: 10px;
+        font-size: inherit;
+        margin-bottom: 8px;
+    }
+
+    .cycle-description strong,
+    .position-description strong {
+        font-size: inherit;
     }
 
     .grid-deck-selector {

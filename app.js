@@ -751,3 +751,67 @@ function updateNavigationButtons() {
     document.getElementById('prev-card').disabled = false;
     document.getElementById('next-card').disabled = false;
 }
+
+// Text fitting function - shrinks text to fit container
+function fitTextToContainer(container, minFontSize = 10) {
+    if (!container) return;
+
+    const maxFontSize = parseFloat(window.getComputedStyle(container).fontSize);
+    let fontSize = maxFontSize;
+
+    // Reset to max size first
+    container.style.fontSize = fontSize + 'px';
+
+    // Shrink until it fits or hits minimum
+    while (container.scrollHeight > container.clientHeight && fontSize > minFontSize) {
+        fontSize -= 0.5;
+        container.style.fontSize = fontSize + 'px';
+    }
+
+    // Also check width overflow
+    while (container.scrollWidth > container.clientWidth && fontSize > minFontSize) {
+        fontSize -= 0.5;
+        container.style.fontSize = fontSize + 'px';
+    }
+}
+
+// Fit all description containers
+function fitAllDescriptions() {
+    const containers = [
+        '#archetypal-framework',
+        '#ra-quotes',
+        '#symbolic-elements',
+        '#levels-of-expression',
+        '#polarized-expressions',
+        '#distortions-section',
+        '#jungian-section',
+        '#lacanian-section',
+        '.cycle-description',
+        '.position-description'
+    ];
+
+    containers.forEach(selector => {
+        document.querySelectorAll(selector).forEach(el => {
+            fitTextToContainer(el, 11);
+        });
+    });
+}
+
+// Call fit on window resize and after content loads
+window.addEventListener('resize', () => {
+    setTimeout(fitAllDescriptions, 100);
+});
+
+// Override showCardDetail to fit text after loading
+const originalShowCardDetail = showCardDetail;
+showCardDetail = function(archetypeNum) {
+    originalShowCardDetail(archetypeNum);
+    setTimeout(fitAllDescriptions, 50);
+};
+
+// Override showFocusedView to fit text after loading
+const originalShowFocusedView = showFocusedView;
+showFocusedView = function(type, value) {
+    originalShowFocusedView(type, value);
+    setTimeout(fitAllDescriptions, 50);
+};
