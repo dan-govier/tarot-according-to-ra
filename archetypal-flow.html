@@ -581,6 +581,31 @@
             font-style: italic;
         }
 
+        .modal-card-image {
+            width: 160px;
+            height: auto;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            float: right;
+            margin: 0 0 15px 20px;
+        }
+
+        .modal-card-image.mind {
+            border-color: rgba(255, 51, 102, 0.5);
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.3);
+        }
+
+        .modal-card-image.body {
+            border-color: rgba(51, 255, 102, 0.5);
+            box-shadow: 0 0 20px rgba(51, 255, 102, 0.3);
+        }
+
+        .modal-card-image.spirit {
+            border-color: rgba(204, 51, 255, 0.5);
+            box-shadow: 0 0 20px rgba(204, 51, 255, 0.3);
+        }
+
         .modal-description {
             color: #e8e8ff;
             line-height: 1.7;
@@ -671,6 +696,13 @@
             .narration-step { font-size: 0.65rem; }
             .card-modal-content { padding: 20px; }
             .modal-title { font-size: 1.2rem; }
+            .modal-card-image {
+                width: 120px;
+                float: none;
+                display: block;
+                margin: 0 auto 15px auto;
+            }
+            .modal-description { font-size: 0.85rem; }
         }
     </style>
 </head>
@@ -832,14 +864,14 @@
                     <path class="flow-line reaching" d="M 135 170 Q 165 170 190 170" />
                     <!-- Animated reaching hands -->
                     <g class="reaching-symbol">
-                        <use href="#hand-reaching" x="145" y="158" width="20" height="24" fill="#ff00ff">
-                            <animate attributeName="x" values="140;175;140" dur="3s" repeatCount="indefinite" />
+                        <use href="#hand-reaching" x="145" y="150" width="40" height="48" fill="#ff00ff">
+                            <animate attributeName="x" values="130;175;130" dur="3s" repeatCount="indefinite" />
                             <animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite" />
                         </use>
                     </g>
                     <g class="reaching-symbol" style="animation-delay: 1s;">
-                        <use href="#hand-reaching" x="150" y="175" width="16" height="20" fill="#ff3366">
-                            <animate attributeName="x" values="145;170;145" dur="2.5s" repeatCount="indefinite" />
+                        <use href="#hand-reaching" x="140" y="175" width="32" height="40" fill="#ff3366">
+                            <animate attributeName="x" values="135;170;135" dur="2.5s" repeatCount="indefinite" />
                             <animate attributeName="opacity" values="0.2;0.8;0.2" dur="2.5s" repeatCount="indefinite" />
                         </use>
                     </g>
@@ -849,13 +881,13 @@
                 <g class="flow-group" id="flow-potentiating">
                     <path class="flow-line potentiating" d="M 280 200 Q 320 240 350 280 Q 370 310 370 340" />
                     <!-- Water drops falling -->
-                    <use href="#water-droplet" class="water-drop" x="300" y="220" width="8" height="12" fill="#cc33ff">
+                    <use href="#water-droplet" class="water-drop" x="290" y="210" width="20" height="28" fill="#cc33ff">
                         <animateMotion dur="2.5s" repeatCount="indefinite" path="M0,0 Q20,30 30,60 Q35,80 35,100" />
                     </use>
-                    <use href="#water-droplet" class="water-drop" x="320" y="250" width="6" height="10" fill="#9933cc" style="animation-delay: 0.8s;">
+                    <use href="#water-droplet" class="water-drop" x="310" y="240" width="16" height="24" fill="#9933cc" style="animation-delay: 0.8s;">
                         <animateMotion dur="3s" repeatCount="indefinite" path="M0,0 Q15,25 25,50 Q30,70 30,90" begin="0.8s" />
                     </use>
-                    <use href="#water-droplet" class="water-drop" x="340" y="280" width="7" height="11" fill="#dd55ff" style="animation-delay: 1.6s;">
+                    <use href="#water-droplet" class="water-drop" x="330" y="270" width="18" height="26" fill="#dd55ff" style="animation-delay: 1.6s;">
                         <animateMotion dur="2.8s" repeatCount="indefinite" path="M0,0 Q10,20 15,40 Q18,55 18,70" begin="1.6s" />
                     </use>
                 </g>
@@ -864,13 +896,13 @@
                 <g class="flow-group" id="flow-acting">
                     <path class="flow-line acting" d="M 400 370 Q 430 400 470 420 L 500 430" />
                     <!-- Lightning sparks -->
-                    <use href="#lightning" class="spark" x="420" y="385" width="10" height="16" fill="#ffcc00">
+                    <use href="#lightning" class="spark" x="410" y="375" width="24" height="36" fill="#ffcc00">
                         <animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite" />
                     </use>
-                    <use href="#lightning" class="spark" x="450" y="405" width="8" height="14" fill="#ffaa00" style="animation-delay: 0.4s;">
+                    <use href="#lightning" class="spark" x="440" y="395" width="20" height="32" fill="#ffaa00" style="animation-delay: 0.4s;">
                         <animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite" begin="0.4s" />
                     </use>
-                    <use href="#lightning" class="spark" x="475" y="420" width="9" height="15" fill="#ffdd00" style="animation-delay: 0.8s;">
+                    <use href="#lightning" class="spark" x="468" y="410" width="22" height="34" fill="#ffdd00" style="animation-delay: 0.8s;">
                         <animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite" begin="0.8s" />
                     </use>
                 </g>
@@ -879,14 +911,14 @@
                 <g class="flow-group" id="flow-recording">
                     <path class="flow-line recording" d="M 570 420 Q 610 400 640 370 L 660 340" />
                     <!-- Crystals forming -->
-                    <use href="#crystal" class="crystal" x="585" y="400" width="12" height="16" stroke="#33ff66">
+                    <use href="#crystal" class="crystal" x="575" y="390" width="28" height="36" stroke="#33ff66">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
                         <animateTransform attributeName="transform" type="scale" values="0;1;1;0.5" dur="4s" repeatCount="indefinite" />
                     </use>
-                    <use href="#crystal" class="crystal" x="615" y="380" width="10" height="14" stroke="#55ff88" style="animation-delay: 1.3s;">
+                    <use href="#crystal" class="crystal" x="605" y="365" width="24" height="32" stroke="#55ff88" style="animation-delay: 1.3s;">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" begin="1.3s" />
                     </use>
-                    <use href="#crystal" class="crystal" x="640" y="355" width="11" height="15" stroke="#00cc44" style="animation-delay: 2.6s;">
+                    <use href="#crystal" class="crystal" x="632" y="340" width="26" height="34" stroke="#00cc44" style="animation-delay: 2.6s;">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" begin="2.6s" />
                     </use>
                 </g>
@@ -902,7 +934,7 @@
                 <g class="flow-group" id="flow-crossroads">
                     <path class="flow-line crossroads" d="M 710 280 Q 740 250 770 220" />
                     <!-- Fork symbol -->
-                    <use href="#fork" class="fork-symbol" x="730" y="240" width="20" height="16" stroke="#ff3366">
+                    <use href="#fork" class="fork-symbol" x="720" y="230" width="40" height="32" stroke="#ff3366">
                         <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
                     </use>
                 </g>
@@ -911,11 +943,11 @@
                 <g class="flow-group" id="flow-emerging">
                     <path class="flow-line emerging" d="M 810 180 Q 830 140 840 100" />
                     <!-- Rising butterfly/phoenix -->
-                    <use href="#butterfly" class="rising-symbol" x="815" y="140" width="20" height="18" fill="#6633ff">
+                    <use href="#butterfly" class="rising-symbol" x="805" y="130" width="40" height="36" fill="#6633ff">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
                         <animateMotion dur="4s" repeatCount="indefinite" path="M0,0 Q5,-20 0,-40" />
                     </use>
-                    <use href="#butterfly" class="rising-symbol" x="825" y="120" width="16" height="14" fill="#8855ff" style="animation-delay: 2s;">
+                    <use href="#butterfly" class="rising-symbol" x="815" y="110" width="32" height="28" fill="#8855ff" style="animation-delay: 2s;">
                         <animate attributeName="opacity" values="0;0.8;0.8;0" dur="4s" repeatCount="indefinite" begin="2s" />
                         <animateMotion dur="4s" repeatCount="indefinite" path="M0,0 Q-5,-15 0,-30" begin="2s" />
                     </use>
@@ -1032,10 +1064,12 @@
     <div class="card-modal" id="card-modal">
         <div class="card-modal-content" id="modal-content">
             <button class="modal-close" id="modal-close">×</button>
+            <img class="modal-card-image" id="modal-card-image" src="" alt="">
             <div class="modal-cycle" id="modal-cycle"></div>
             <h2 class="modal-title" id="modal-title"></h2>
             <p class="modal-position" id="modal-position"></p>
             <p class="modal-description" id="modal-description"></p>
+            <div style="clear: both;"></div>
             <a href="#" class="modal-link" id="modal-link">View Full Card Details →</a>
         </div>
     </div>
@@ -1048,42 +1082,49 @@
                 cycle: 'mind',
                 position: 'Matrix of the Mind',
                 archetype: 1,
+                image: 'public/images/tarot/ra/magician.png',
                 description: 'The Magician represents the conscious mind—aware, reaching, desiring. Full of will but needing the treasures of the subconscious to work with. The right hand reaches upward to draw down power; the left points down to manifest. This is the "I" that seeks, the active principle of consciousness beginning its journey.'
             },
             'High Priestess': {
                 cycle: 'mind',
                 position: 'Potentiator of the Mind',
                 archetype: 2,
+                image: 'public/images/tarot/ra/high-priestess.png',
                 description: 'The High Priestess guards the threshold to the unconscious mind. She holds the scroll of wisdom, veiled behind pillars of duality. All that can be known rests within her domain, waiting to be accessed by the reaching consciousness of the Magician. She is receptive, holding infinite potential.'
             },
             'The Empress': {
                 cycle: 'mind',
                 position: 'Catalyst of the Mind',
                 archetype: 3,
+                image: 'public/images/tarot/ra/empress.png',
                 description: 'The Empress brings catalyst to the mind through the doorway of the subconscious. She represents possibilities made manifest—the experiences that come to us requiring mental processing. Through her abundance, we receive the raw material for conscious evolution.'
             },
             'The Emperor': {
                 cycle: 'mind',
                 position: 'Experience of the Mind',
                 archetype: 4,
+                image: 'public/images/tarot/ra/emperor.png',
                 description: 'The Emperor sits upon his throne, having processed and ordered experience. This is the conscious mind after it has worked with catalyst—structured, categorized, understood. He represents the integration of experience into stable mental patterns and understanding.'
             },
             'Hierophant': {
                 cycle: 'mind',
                 position: 'Significator of the Mind',
                 archetype: 5,
+                image: 'public/images/tarot/ra/hierophant.png',
                 description: 'The Hierophant represents the total self of the mind complex—the one who has both reached and received, processed and integrated. He stands between the pillars, mediating between conscious and unconscious, holding the keys to the mysteries he has earned.'
             },
             'The Two Paths': {
                 cycle: 'mind',
                 position: 'Transformation of the Mind',
                 archetype: 6,
+                image: 'public/images/tarot/ra/lovers.png',
                 description: 'At the crossroads, a choice must be made. The figure stands between two paths—Service to Others and Service to Self. This is not mere preference but fundamental orientation. One path must be released to walk the other. The mind transforms through its choice of polarity.'
             },
             'The Chariot': {
                 cycle: 'mind',
                 position: 'Great Way of the Mind',
                 archetype: 7,
+                image: 'public/images/tarot/ra/chariot.png',
                 description: 'The Chariot moves forward, sphinxes pulling in harmony after the choice has been made at Transformation. This is the mind in motion on its chosen path—conquering, progressing, expressing the polarity it has chosen. The Great Way of Mind is the ongoing journey of consciousness.'
             },
             // Body Cycle
@@ -1091,42 +1132,49 @@
                 cycle: 'body',
                 position: 'Matrix of the Body',
                 archetype: 8,
+                image: 'public/images/tarot/ra/justice.png',
                 description: 'Justice represents the unbiased body complex—the physical vessel in its balanced, natural state. The sword of discrimination and scales of balance show the body\'s inherent wisdom before catalyst arrives. This is the body as container, ready to receive experience.'
             },
             'The Sage': {
                 cycle: 'body',
                 position: 'Potentiator of the Body',
                 archetype: 9,
+                image: 'public/images/tarot/ra/sage.png',
                 description: 'The Sage (traditionally The Hermit) holds the lantern of inner wisdom within the body. This is the body\'s unconscious knowledge—cellular memory, instinct, the wisdom of billions of years of evolution. The body knows much that the conscious mind has forgotten.'
             },
             'Wheel of Fortune': {
                 cycle: 'body',
                 position: 'Catalyst of the Body',
                 archetype: 10,
+                image: 'public/images/tarot/ra/wheel.png',
                 description: 'The Wheel turns, bringing physical catalyst—health, illness, pleasure, pain, all the experiences of embodiment. What happens to the body is catalyst for the soul. The wheel\'s turning reminds us that physical circumstances change, offering opportunities for growth.'
             },
             'Enchantress': {
                 cycle: 'body',
                 position: 'Experience of the Body',
                 archetype: 11,
+                image: 'public/images/tarot/ra/enchantress.png',
                 description: 'The Enchantress (traditionally Strength) shows the integration of physical experience—the calm mastery of bodily catalyst. She opens the lion\'s mouth, demonstrating the body\'s experience of its own power and limitation, now understood and working in harmony with consciousness.'
             },
             'The Hanged Man': {
                 cycle: 'body',
                 position: 'Significator of the Body',
                 archetype: 12,
+                image: 'public/images/tarot/ra/hangedman.png',
                 description: 'The Hanged Man, suspended between worlds, represents the total self of the body complex. This paradoxical position—sacrifice and illumination, surrender and power—shows the body as a vehicle of consciousness, the cross of matter that spirit inhabits.'
             },
             'Death': {
                 cycle: 'body',
                 position: 'Transformation of the Body',
                 archetype: 13,
+                image: 'public/images/tarot/ra/death.png',
                 description: 'Death transforms the body through the great changes—not only physical death but all the deaths and rebirths of the body: shedding, renewal, the constant dance of cellular life. Through these transformations, the body is purified and prepared for the Great Way.'
             },
             'Temperance': {
                 cycle: 'body',
                 position: 'Great Way of the Body',
                 archetype: 14,
+                image: 'public/images/tarot/ra/alchemist.png',
                 description: 'The angel of Temperance pours essence between vessels, showing the body in its Great Way—the constant flow and balance of physical existence, the integration of material and spiritual. This is the body as an instrument of evolution, properly tuned and playing its part.'
             },
             // Spirit Cycle
@@ -1134,42 +1182,49 @@
                 cycle: 'spirit',
                 position: 'Matrix of the Spirit',
                 archetype: 15,
+                image: 'public/images/tarot/ra/devil.png',
                 description: 'The Devil shows the spirit\'s condition in third density—chained, in darkness, unaware of its true nature. Yet the chains are loose; freedom awaits recognition. This is the spirit that has forgotten itself, believing in limitation while actually being infinite.'
             },
             'The Tower': {
                 cycle: 'spirit',
                 position: 'Potentiator of the Spirit',
                 archetype: 16,
+                image: 'public/images/tarot/ra/lightning.png',
                 description: 'The Tower strikes, shattering false structures through lightning illumination. This is how the spirit\'s potential activates—sudden awakening, destruction of illusion, the breaking open that allows light to enter. Traumatic but liberating, the Tower potentiates spiritual growth.'
             },
             'The Star': {
                 cycle: 'spirit',
                 position: 'Catalyst of the Spirit',
                 archetype: 17,
+                image: 'public/images/tarot/ra/star.png',
                 description: 'The Star pours living waters, bringing hope and inspiration as spiritual catalyst. After the Tower\'s destruction, peace and guidance arrive. This is the catalyst that awakens faith, that calls the spirit to remember its origins in the infinite.'
             },
             'The Moon': {
                 cycle: 'spirit',
                 position: 'Experience of the Spirit',
                 archetype: 18,
+                image: 'public/images/tarot/ra/moon.png',
                 description: 'The Moon illuminates the path through shadow and illusion—the experience of spirit navigating the veiled world. Towers stand as guardians; the path winds between them. This is spiritual experience in a world where truth must be sought through seeming darkness.'
             },
             'The Sun': {
                 cycle: 'spirit',
                 position: 'Significator of the Spirit',
                 archetype: 19,
+                image: 'public/images/tarot/ra/sun.png',
                 description: 'The Sun represents the total self of the spirit complex—radiant, innocent, fully expressed. The child rides freely, walls behind, in full light. This is the spirit that has found itself, the significator of spiritual identity realized and joyfully expressed.'
             },
             'Judgement': {
                 cycle: 'spirit',
                 position: 'Transformation of the Spirit',
                 archetype: 20,
+                image: 'public/images/tarot/ra/judgement.png',
                 description: 'Judgement calls the spirit to its final transformation—the great awakening, the call to rise and be evaluated. This is the harvest, the moment when spiritual choice culminates in transformation. The trumpet sounds; the dead rise to new life.'
             },
             'The World': {
                 cycle: 'spirit',
                 position: 'Great Way of the Spirit',
                 archetype: 21,
+                image: 'public/images/tarot/ra/world.png',
                 description: 'The World shows the spirit\'s Great Way—the dance within the vesica piscis, surrounded by the four creatures. This is completion and continuation, the spirit in its ongoing evolution through density after density. The Great Way of Spirit is the eternal dance of return to the Creator.'
             }
         };
@@ -1480,6 +1535,12 @@
         function showCardModal(cardName, cycleClass) {
             const card = cardDetails[cardName];
             if (!card) return;
+
+            // Update card image
+            const cardImage = document.getElementById('modal-card-image');
+            cardImage.src = card.image;
+            cardImage.alt = cardName;
+            cardImage.className = 'modal-card-image ' + card.cycle;
 
             // Update modal content
             document.getElementById('modal-cycle').textContent = card.cycle.toUpperCase() + ' CYCLE';
