@@ -654,11 +654,11 @@ body.dark-mode .sun-icon {
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 25px;
+    padding: clamp(15px, 3vw, 25px);
     margin-bottom: 20px;
     color: var(--text-secondary);
-    font-size: 1rem;
-    line-height: 1.8;
+    font-size: clamp(0.75rem, 2.5vw, 1rem);
+    line-height: 1.6;
     /* Text overflow handling */
     word-wrap: break-word;
     overflow-wrap: break-word;
@@ -666,7 +666,7 @@ body.dark-mode .sun-icon {
     hyphens: auto;
     -webkit-hyphens: auto;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow: hidden;
 }
 
 .cycle-description p,
@@ -875,14 +875,14 @@ input[type="range"]::-moz-range-thumb {
 
 .card-description div {
     font-family: var(--font-body);
-    line-height: 1.9;
+    line-height: 1.7;
     color: var(--text-secondary);
-    padding: 25px;
+    padding: 20px;
     background: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     margin-bottom: 25px;
-    font-size: 1rem;
+    font-size: clamp(0.8rem, 2.5vw, 1rem);
     font-weight: 400;
     /* Text overflow handling */
     word-wrap: break-word;
@@ -891,7 +891,7 @@ input[type="range"]::-moz-range-thumb {
     hyphens: auto;
     -webkit-hyphens: auto;
     max-width: 100%;
-    overflow-x: hidden;
+    overflow: hidden;
 }
 
 .card-description h4 {
@@ -1161,22 +1161,23 @@ input[type="range"]::-moz-range-thumb {
     }
 
     .card-description h3 {
-        font-size: 0.9rem;
-        padding: 12px 15px;
-        letter-spacing: 1px;
+        font-size: 0.8rem;
+        padding: 10px 12px;
+        letter-spacing: 0.5px;
     }
 
     .card-description div {
-        padding: 15px;
-        font-size: 0.9rem;
-        line-height: 1.7;
+        padding: 12px;
+        font-size: 0.8rem;
+        line-height: 1.5;
         word-wrap: break-word;
         overflow-wrap: break-word;
+        word-break: break-word;
         hyphens: auto;
         -webkit-hyphens: auto;
         -ms-hyphens: auto;
         max-width: 100%;
-        overflow-x: hidden;
+        overflow: hidden;
     }
 
     .card-description div p,
@@ -1184,6 +1185,22 @@ input[type="range"]::-moz-range-thumb {
         word-wrap: break-word;
         overflow-wrap: break-word;
         word-break: break-word;
+        font-size: 0.8rem;
+    }
+
+    .cycle-description,
+    .position-description,
+    .focused-description {
+        padding: 12px;
+        font-size: 0.75rem;
+        line-height: 1.5;
+        overflow: hidden;
+    }
+
+    .cycle-description p,
+    .position-description p {
+        font-size: 0.75rem;
+        margin-bottom: 10px;
     }
 
     .grid-deck-selector {
