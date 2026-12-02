@@ -4,9 +4,34 @@
     box-sizing: border-box;
 }
 
-/* Global text overflow prevention */
-p, li, span, div, h1, h2, h3, h4, h5, h6 {
+/* Global text overflow prevention - force all text to stay in containers */
+*, *::before, *::after {
+    word-wrap: break-word !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
+}
+
+p, li, span, div, h1, h2, h3, h4, h5, h6, strong, em, b, i {
     max-width: 100%;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* Force containers to clip overflow */
+.card-description > div,
+.cycle-description,
+.position-description,
+.focused-description,
+#archetypal-framework,
+#ra-quotes,
+#symbolic-elements,
+#levels-of-expression,
+#polarized-expressions,
+#distortions-section,
+#jungian-section,
+#lacanian-section {
+    overflow: hidden !important;
+    max-width: 100% !important;
 }
 
 /* Import Google Fonts */
@@ -586,6 +611,8 @@ body.dark-mode .sun-icon {
     padding: 40px;
     position: relative;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    max-width: 100%;
 }
 
 #focused-title {
@@ -700,6 +727,8 @@ body.dark-mode .sun-icon {
     padding: 40px;
     position: relative;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    max-width: 100%;
 }
 
 .detail-navigation {
