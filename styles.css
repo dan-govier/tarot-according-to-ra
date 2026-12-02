@@ -226,6 +226,38 @@ body::after {
     font-size: 1.3rem;
 }
 
+/* Header Actions Container */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Flow Link Button */
+.flow-link {
+    text-decoration: none;
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+}
+
+.flow-link:hover {
+    background: rgba(0, 255, 255, 0.2);
+    box-shadow: 0 0 20px rgba(0, 255, 255, 0.5), inset 0 0 20px rgba(0, 255, 255, 0.1);
+    text-shadow: 0 0 10px var(--neon-cyan);
+}
+
+.flow-icon {
+    font-size: 1.1rem;
+    display: inline-block;
+    animation: spin-slow 8s linear infinite;
+}
+
+@keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
 /* Hide theme icons based on mode - keeping for compatibility but default is dark */
 body:not(.dark-mode) .moon-icon {
     display: none;
@@ -1044,8 +1076,13 @@ input[type="range"]::-moz-range-thumb {
         letter-spacing: 1px;
     }
 
-    .home-text {
+    .home-text,
+    .flow-text {
         display: none;
+    }
+
+    .header-actions {
+        gap: 6px;
     }
 
     .header-button {

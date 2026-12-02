@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archetypal Flow - The Process of Becoming</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(180deg, #0a0a1a 0%, #1a0a2e 50%, #0a0a1a 100%);
+            min-height: 100vh;
+            color: #e8e8ff;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Star field background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image:
+                radial-gradient(1px 1px at 20px 30px, white, transparent),
+                radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.8), transparent),
+                radial-gradient(1px 1px at 90px 40px, white, transparent),
+                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.6), transparent),
+                radial-gradient(1px 1px at 200px 50px, white, transparent);
+            background-size: 250px 150px;
+            animation: twinkle 8s ease-in-out infinite;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            color: #00ffff;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            letter-spacing: 3px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #a8a8cc;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Play controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            padding: 10px 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .control-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .control-btn.active {
+            background: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+        }
+
+        .control-btn.playing {
+            background: rgba(255, 51, 102, 0.2);
+            border-color: #ff3366;
+            color: #ff3366;
+        }
+
+        .svg-container {
+            width: 100%;
+            background: rgba(20, 20, 40, 0.5);
+            border: 1px solid #2a2a4a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Position nodes */
+        .position-node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .position-node:hover .node-circle {
+            filter: brightness(1.3);
+        }
+
+        .position-node:hover .node-glow {
+            opacity: 0.8;
+        }
+
+        .position-node.highlighted .node-circle {
+            filter: brightness(1.5);
+            transform: scale(1.1);
+        }
+
+        .position-node.highlighted .node-glow {
+            opacity: 1;
+            animation: pulse-highlight 1s ease-in-out infinite;
+        }
+
+        .position-node.dimmed {
+            opacity: 0.3;
+        }
+
+        @keyframes pulse-highlight {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+
+        .node-circle {
+            transition: all 0.3s ease;
+        }
+
+        .node-glow {
+            opacity: 0.4;
+            transition: all 0.3s ease;
+        }
+
+        .node-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            fill: #e8e8ff;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        .node-number {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 8px;
+            fill: #a8a8cc;
+            text-anchor: middle;
+            pointer-events: none;
+        }
+
+        /* Flow lines - base */
+        .flow-group {
+            opacity: 0.7;
+            transition: opacity 0.5s ease;
+        }
+
+        .flow-group.highlighted {
+            opacity: 1;
+        }
+
+        .flow-group.dimmed {
+            opacity: 0.15;
+        }
+
+        .flow-line {
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Reaching - hands/magnetic pull */
+        .flow-line.reaching {
+            stroke: url(#reachingGrad);
+            stroke-width: 3;
+        }
+
+        .reaching-symbol {
+            fill: #ff00ff;
+            animation: reach-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes reach-pulse {
+            0%, 100% { opacity: 0.3; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(10px); }
+        }
+
+        /* Potentiating - water drops falling */
+        .flow-line.potentiating {
+            stroke: url(#potentiatingGrad);
+            stroke-width: 2;
+            stroke-dasharray: 8 4;
+        }
+
+        .water-drop {
+            fill: #cc33ff;
+            opacity: 0;
+            animation: drop-fall 3s ease-in infinite;
+        }
+
+        .water-drop:nth-child(2) { animation-delay: 1s; }
+        .water-drop:nth-child(3) { animation-delay: 2s; }
+
+        @keyframes drop-fall {
+            0% { opacity: 0; transform: translateY(0); }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(100px); }
+        }
+
+        /* Catalyst acting - lightning/sparks */
+        .flow-line.acting {
+            stroke: url(#actingGrad);
+            stroke-width: 3;
+        }
+
+        .spark {
+            fill: #ffcc00;
+            opacity: 0;
+            animation: spark-flash 1.5s ease-out infinite;
+        }
+
+        .spark:nth-child(2) { animation-delay: 0.5s; }
+        .spark:nth-child(3) { animation-delay: 1s; }
+
+        @keyframes spark-flash {
+            0% { opacity: 0; transform: scale(0.5); }
+            20% { opacity: 1; transform: scale(1.2); }
+            100% { opacity: 0; transform: scale(0.8); }
+        }
+
+        /* Recording - crystals forming */
+        .flow-line.recording {
+            stroke: url(#recordingGrad);
+            stroke-width: 2;
+        }
+
+        .crystal {
+            fill: none;
+            stroke: #33ff66;
+            stroke-width: 1.5;
+            opacity: 0;
+            animation: crystal-form 4s ease-out infinite;
+        }
+
+        .crystal:nth-child(2) { animation-delay: 1.3s; }
+        .crystal:nth-child(3) { animation-delay: 2.6s; }
+
+        @keyframes crystal-form {
+            0% { opacity: 0; transform: scale(0); }
+            30% { opacity: 1; transform: scale(1); }
+            70% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.5); }
+        }
+
+        /* Accumulating - streams converging */
+        .flow-line.accumulating {
+            stroke: url(#accumulatingGrad);
+            stroke-width: 2;
+            stroke-dasharray: 4 2;
+            animation: stream-flow 2s linear infinite;
+        }
+
+        @keyframes stream-flow {
+            to { stroke-dashoffset: -12; }
+        }
+
+        .stream-particle {
+            fill: #00ffff;
+            opacity: 0;
+        }
+
+        /* Crossroads - forking paths */
+        .flow-line.crossroads {
+            stroke: url(#crossroadsGrad);
+            stroke-width: 3;
+        }
+
+        .fork-symbol {
+            fill: none;
+            stroke: #ff3366;
+            stroke-width: 2;
+            animation: fork-pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes fork-pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Emerging - phoenix/butterfly rising */
+        .flow-line.emerging {
+            stroke: url(#emergingGrad);
+            stroke-width: 3;
+        }
+
+        .rising-symbol {
+            fill: #6633ff;
+            opacity: 0;
+            animation: rise-up 4s ease-out infinite;
+        }
+
+        @keyframes rise-up {
+            0% { opacity: 0; transform: translateY(20px) scale(0.5); }
+            30% { opacity: 1; transform: translateY(0) scale(1); }
+            70% { opacity: 1; transform: translateY(-10px) scale(1.1); }
+            100% { opacity: 0; transform: translateY(-30px) scale(0.8); }
+        }
+
+        /* The Veil */
+        .veil {
+            fill: url(#veilGradient);
+            opacity: 0.6;
+            animation: veil-shimmer 4s ease-in-out infinite;
+        }
+
+        .veil.parted {
+            opacity: 0.2;
+            transform: scaleX(0.5);
+        }
+
+        @keyframes veil-shimmer {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.7; }
+        }
+
+        .veil-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            fill: #cc33ff;
+            text-anchor: middle;
+            letter-spacing: 2px;
+        }
+
+        /* Info panel */
+        .info-panel {
+            background: rgba(20, 20, 40, 0.9);
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            padding: 20px;
+            min-height: 180px;
+            transition: all 0.5s ease;
+        }
+
+        .info-panel.highlight-panel {
+            border-color: #00ffff;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        .info-panel h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: #00ffff;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .info-panel .relationship {
+            color: #ff00ff;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+
+        .info-panel p {
+            color: #a8a8cc;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .cards-row {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            gap: 10px;
+        }
+
+        .card-mini {
+            text-align: center;
+            padding: 10px;
+            background: rgba(40, 40, 80, 0.5);
+            border-radius: 6px;
+            flex: 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .card-mini:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .card-mini .cycle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .card-mini.mind .cycle { color: #ff3366; }
+        .card-mini.body .cycle { color: #33ff66; }
+        .card-mini.spirit .cycle { color: #cc33ff; }
+
+        .card-mini .name {
+            font-size: 0.8rem;
+            color: #e8e8ff;
+        }
+
+        /* Narration overlay during play */
+        .narration {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 26, 0.95);
+            border: 1px solid #00ffff;
+            border-radius: 8px;
+            padding: 15px 25px;
+            max-width: 80%;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .narration.visible {
+            opacity: 1;
+        }
+
+        .narration-text {
+            color: #e8e8ff;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .narration-step {
+            color: #00ffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        /* Navigation link */
+        .back-link {
+            display: inline-block;
+            margin-bottom: 15px;
+            color: #00ffff;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .back-link:hover {
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(20, 20, 40, 0.5);
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            color: #a8a8cc;
+        }
+
+        .legend-symbol {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.3rem; }
+            .subtitle { font-size: 0.9rem; }
+            .controls { flex-wrap: wrap; }
+            .control-btn { padding: 8px 15px; font-size: 0.75rem; }
+            .info-panel { padding: 15px; }
+            .info-panel h2 { font-size: 1rem; }
+            .info-panel p { font-size: 0.85rem; }
+            .legend { gap: 8px; }
+            .legend-item { font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Back to Grid</a>
+
+        <h1>THE ARCHETYPAL FLOW</h1>
+        <p class="subtitle">How consciousness processes catalyst and evolves through the seven positions</p>
+
+        <div class="controls">
+            <button class="control-btn" id="play-btn">&#9658; Play Journey</button>
+            <button class="control-btn" id="reset-btn">Reset</button>
+            <button class="control-btn" id="veil-btn">Toggle Veil</button>
+        </div>
+
+        <div class="svg-container">
+            <svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Gradients for nodes -->
+                    <radialGradient id="matrixGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ff5588" />
+                        <stop offset="100%" stop-color="#cc2255" />
+                    </radialGradient>
+                    <radialGradient id="potentiatorGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#dd55ff" />
+                        <stop offset="100%" stop-color="#9933cc" />
+                    </radialGradient>
+                    <radialGradient id="catalystGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffdd33" />
+                        <stop offset="100%" stop-color="#ccaa00" />
+                    </radialGradient>
+                    <radialGradient id="experienceGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#55ff88" />
+                        <stop offset="100%" stop-color="#33cc55" />
+                    </radialGradient>
+                    <radialGradient id="significatorGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#55ffff" />
+                        <stop offset="100%" stop-color="#33cccc" />
+                    </radialGradient>
+                    <radialGradient id="transformationGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ff5577" />
+                        <stop offset="100%" stop-color="#cc3355" />
+                    </radialGradient>
+                    <radialGradient id="greatwayGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#8855ff" />
+                        <stop offset="100%" stop-color="#5533cc" />
+                    </radialGradient>
+
+                    <!-- Flow line gradients -->
+                    <linearGradient id="reachingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#ff3366" />
+                        <stop offset="100%" stop-color="#ff00ff" />
+                    </linearGradient>
+                    <linearGradient id="potentiatingGrad" x1="0%" y1="0%" x2="50%" y2="100%">
+                        <stop offset="0%" stop-color="#cc33ff" />
+                        <stop offset="100%" stop-color="#9933cc" />
+                    </linearGradient>
+                    <linearGradient id="actingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#ffcc00" />
+                        <stop offset="100%" stop-color="#ff9900" />
+                    </linearGradient>
+                    <linearGradient id="recordingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#33ff66" />
+                        <stop offset="100%" stop-color="#00cc44" />
+                    </linearGradient>
+                    <linearGradient id="accumulatingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="rgba(0,255,255,0.3)" />
+                        <stop offset="100%" stop-color="rgba(0,255,255,0.1)" />
+                    </linearGradient>
+                    <linearGradient id="crossroadsGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#00ffff" />
+                        <stop offset="50%" stop-color="#ff3366" />
+                        <stop offset="100%" stop-color="#ff3366" />
+                    </linearGradient>
+                    <linearGradient id="emergingGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                        <stop offset="0%" stop-color="#ff3366" />
+                        <stop offset="100%" stop-color="#6633ff" />
+                    </linearGradient>
+
+                    <!-- Glow filter -->
+                    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                        <feGaussianBlur stdDeviation="5" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+
+                    <!-- Stronger glow -->
+                    <filter id="strongGlow" x="-100%" y="-100%" width="300%" height="300%">
+                        <feGaussianBlur stdDeviation="8" result="blur" />
+                        <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+
+                    <!-- Veil gradient -->
+                    <linearGradient id="veilGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#cc33ff" stop-opacity="0" />
+                        <stop offset="30%" stop-color="#cc33ff" stop-opacity="0.5" />
+                        <stop offset="50%" stop-color="#ff33ff" stop-opacity="0.6" />
+                        <stop offset="70%" stop-color="#cc33ff" stop-opacity="0.5" />
+                        <stop offset="100%" stop-color="#cc33ff" stop-opacity="0" />
+                    </linearGradient>
+
+                    <!-- Symbols -->
+                    <symbol id="hand-reaching" viewBox="0 0 24 24">
+                        <path d="M5 12 L12 12 L10 8 L14 11 L10 10 L12 12 L5 12" fill="currentColor" />
+                    </symbol>
+
+                    <symbol id="water-droplet" viewBox="0 0 10 14">
+                        <path d="M5 0 Q8 5 8 8 Q8 12 5 14 Q2 12 2 8 Q2 5 5 0" fill="currentColor" />
+                    </symbol>
+
+                    <symbol id="lightning" viewBox="0 0 12 20">
+                        <path d="M7 0 L3 9 L6 9 L4 20 L10 8 L7 8 L9 0 Z" fill="currentColor" />
+                    </symbol>
+
+                    <symbol id="crystal" viewBox="0 0 16 20">
+                        <path d="M8 0 L14 7 L8 20 L2 7 Z M8 0 L8 20 M2 7 L14 7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                    </symbol>
+
+                    <symbol id="fork" viewBox="0 0 20 16">
+                        <path d="M0 8 L10 8 M10 8 L18 2 M10 8 L18 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </symbol>
+
+                    <symbol id="butterfly" viewBox="0 0 24 20">
+                        <path d="M12 10 Q6 4 4 8 Q2 12 6 14 Q10 16 12 10 Q14 16 18 14 Q22 12 20 8 Q18 4 12 10" fill="currentColor" />
+                        <line x1="12" y1="6" x2="12" y2="16" stroke="currentColor" stroke-width="1" />
+                    </symbol>
+                </defs>
+
+                <!-- Background subtle grid -->
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,100,150,0.1)" stroke-width="0.5"/>
+                </pattern>
+                <rect width="100%" height="100%" fill="url(#grid)" />
+
+                <!-- The Veil -->
+                <g id="veil-group">
+                    <rect class="veil" id="the-veil" x="195" y="60" width="35" height="220" rx="5" />
+                    <text class="veil-label" x="212" y="300">THE VEIL</text>
+                    <!-- Veil shimmer particles -->
+                    <circle cx="210" cy="100" r="2" fill="#ff33ff" opacity="0.5">
+                        <animate attributeName="cy" values="80;260;80" dur="6s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0;0.8;0" dur="6s" repeatCount="indefinite" />
+                    </circle>
+                    <circle cx="215" cy="180" r="1.5" fill="#cc33ff" opacity="0.3">
+                        <animate attributeName="cy" values="260;80;260" dur="8s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0;0.6;0" dur="8s" repeatCount="indefinite" />
+                    </circle>
+                </g>
+
+                <!-- FLOW GROUP 1: Matrix reaching toward Potentiator -->
+                <g class="flow-group" id="flow-reaching">
+                    <path class="flow-line reaching" d="M 135 170 Q 165 170 190 170" />
+                    <!-- Animated reaching hands -->
+                    <g class="reaching-symbol">
+                        <use href="#hand-reaching" x="145" y="158" width="20" height="24" fill="#ff00ff">
+                            <animate attributeName="x" values="140;175;140" dur="3s" repeatCount="indefinite" />
+                            <animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite" />
+                        </use>
+                    </g>
+                    <g class="reaching-symbol" style="animation-delay: 1s;">
+                        <use href="#hand-reaching" x="150" y="175" width="16" height="20" fill="#ff3366">
+                            <animate attributeName="x" values="145;170;145" dur="2.5s" repeatCount="indefinite" />
+                            <animate attributeName="opacity" values="0.2;0.8;0.2" dur="2.5s" repeatCount="indefinite" />
+                        </use>
+                    </g>
+                </g>
+
+                <!-- FLOW GROUP 2: Potentiator to Catalyst (through veil) -->
+                <g class="flow-group" id="flow-potentiating">
+                    <path class="flow-line potentiating" d="M 280 200 Q 320 240 350 280 Q 370 310 370 340" />
+                    <!-- Water drops falling -->
+                    <use href="#water-droplet" class="water-drop" x="300" y="220" width="8" height="12" fill="#cc33ff">
+                        <animateMotion dur="2.5s" repeatCount="indefinite" path="M0,0 Q20,30 30,60 Q35,80 35,100" />
+                    </use>
+                    <use href="#water-droplet" class="water-drop" x="320" y="250" width="6" height="10" fill="#9933cc" style="animation-delay: 0.8s;">
+                        <animateMotion dur="3s" repeatCount="indefinite" path="M0,0 Q15,25 25,50 Q30,70 30,90" begin="0.8s" />
+                    </use>
+                    <use href="#water-droplet" class="water-drop" x="340" y="280" width="7" height="11" fill="#dd55ff" style="animation-delay: 1.6s;">
+                        <animateMotion dur="2.8s" repeatCount="indefinite" path="M0,0 Q10,20 15,40 Q18,55 18,70" begin="1.6s" />
+                    </use>
+                </g>
+
+                <!-- FLOW GROUP 3: Catalyst acting on Experience -->
+                <g class="flow-group" id="flow-acting">
+                    <path class="flow-line acting" d="M 400 370 Q 430 400 470 420 L 500 430" />
+                    <!-- Lightning sparks -->
+                    <use href="#lightning" class="spark" x="420" y="385" width="10" height="16" fill="#ffcc00">
+                        <animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite" />
+                    </use>
+                    <use href="#lightning" class="spark" x="450" y="405" width="8" height="14" fill="#ffaa00" style="animation-delay: 0.4s;">
+                        <animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite" begin="0.4s" />
+                    </use>
+                    <use href="#lightning" class="spark" x="475" y="420" width="9" height="15" fill="#ffdd00" style="animation-delay: 0.8s;">
+                        <animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite" begin="0.8s" />
+                    </use>
+                </g>
+
+                <!-- FLOW GROUP 4: Experience recording into Significator -->
+                <g class="flow-group" id="flow-recording">
+                    <path class="flow-line recording" d="M 570 420 Q 610 400 640 370 L 660 340" />
+                    <!-- Crystals forming -->
+                    <use href="#crystal" class="crystal" x="585" y="400" width="12" height="16" stroke="#33ff66">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
+                        <animateTransform attributeName="transform" type="scale" values="0;1;1;0.5" dur="4s" repeatCount="indefinite" />
+                    </use>
+                    <use href="#crystal" class="crystal" x="615" y="380" width="10" height="14" stroke="#55ff88" style="animation-delay: 1.3s;">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" begin="1.3s" />
+                    </use>
+                    <use href="#crystal" class="crystal" x="640" y="355" width="11" height="15" stroke="#00cc44" style="animation-delay: 2.6s;">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" begin="2.6s" />
+                    </use>
+                </g>
+
+                <!-- FLOW GROUP 5: Accumulating streams into Significator (subtle background) -->
+                <g class="flow-group" id="flow-accumulating" opacity="0.4">
+                    <path class="flow-line accumulating" d="M 100 210 Q 150 300 300 380 Q 450 440 660 310" />
+                    <path class="flow-line accumulating" d="M 280 220 Q 400 350 660 310" style="animation-delay: 0.5s;" />
+                    <path class="flow-line accumulating" d="M 370 380 Q 500 420 660 310" style="animation-delay: 1s;" />
+                </g>
+
+                <!-- FLOW GROUP 6: Significator approaching Transformation -->
+                <g class="flow-group" id="flow-crossroads">
+                    <path class="flow-line crossroads" d="M 710 280 Q 740 250 770 220" />
+                    <!-- Fork symbol -->
+                    <use href="#fork" class="fork-symbol" x="730" y="240" width="20" height="16" stroke="#ff3366">
+                        <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
+                    </use>
+                </g>
+
+                <!-- FLOW GROUP 7: Transformation to Great Way -->
+                <g class="flow-group" id="flow-emerging">
+                    <path class="flow-line emerging" d="M 810 180 Q 830 140 840 100" />
+                    <!-- Rising butterfly/phoenix -->
+                    <use href="#butterfly" class="rising-symbol" x="815" y="140" width="20" height="18" fill="#6633ff">
+                        <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
+                        <animateMotion dur="4s" repeatCount="indefinite" path="M0,0 Q5,-20 0,-40" />
+                    </use>
+                    <use href="#butterfly" class="rising-symbol" x="825" y="120" width="16" height="14" fill="#8855ff" style="animation-delay: 2s;">
+                        <animate attributeName="opacity" values="0;0.8;0.8;0" dur="4s" repeatCount="indefinite" begin="2s" />
+                        <animateMotion dur="4s" repeatCount="indefinite" path="M0,0 Q-5,-15 0,-30" begin="2s" />
+                    </use>
+                </g>
+
+                <!-- Position 1: MATRIX -->
+                <g class="position-node" data-position="matrix" transform="translate(100, 170)">
+                    <circle class="node-glow" r="42" fill="url(#matrixGrad)" filter="url(#glow)" opacity="0.4" />
+                    <circle class="node-circle" r="32" fill="url(#matrixGrad)" />
+                    <text class="node-label" y="3">MATRIX</text>
+                    <text class="node-number" y="15">1</text>
+                </g>
+
+                <!-- Position 2: POTENTIATOR -->
+                <g class="position-node" data-position="potentiator" transform="translate(280, 170)">
+                    <circle class="node-glow" r="42" fill="url(#potentiatorGrad)" filter="url(#glow)" opacity="0.4" />
+                    <circle class="node-circle" r="32" fill="url(#potentiatorGrad)" />
+                    <text class="node-label" y="-3">POTEN-</text>
+                    <text class="node-label" y="9">TIATOR</text>
+                    <text class="node-number" y="21">2</text>
+                </g>
+
+                <!-- Position 3: CATALYST -->
+                <g class="position-node" data-position="catalyst" transform="translate(370, 350)">
+                    <circle class="node-glow" r="42" fill="url(#catalystGrad)" filter="url(#glow)" opacity="0.4" />
+                    <circle class="node-circle" r="32" fill="url(#catalystGrad)" />
+                    <text class="node-label" y="3">CATALYST</text>
+                    <text class="node-number" y="15">3</text>
+                </g>
+
+                <!-- Position 4: EXPERIENCE -->
+                <g class="position-node" data-position="experience" transform="translate(535, 420)">
+                    <circle class="node-glow" r="42" fill="url(#experienceGrad)" filter="url(#glow)" opacity="0.4" />
+                    <circle class="node-circle" r="32" fill="url(#experienceGrad)" />
+                    <text class="node-label" y="-3">EXPERI-</text>
+                    <text class="node-label" y="9">ENCE</text>
+                    <text class="node-number" y="21">4</text>
+                </g>
+
+                <!-- Position 5: SIGNIFICATOR (larger) -->
+                <g class="position-node" data-position="significator" transform="translate(680, 300)">
+                    <circle class="node-glow" r="52" fill="url(#significatorGrad)" filter="url(#glow)" opacity="0.5" />
+                    <circle class="node-circle" r="42" fill="url(#significatorGrad)" />
+                    <text class="node-label" y="-5">SIGNIFI-</text>
+                    <text class="node-label" y="7">CATOR</text>
+                    <text class="node-number" y="19">5</text>
+                    <!-- Eye symbol -->
+                    <ellipse cx="0" cy="-22" rx="10" ry="6" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" />
+                    <circle cx="0" cy="-22" r="3" fill="rgba(255,255,255,0.8)" />
+                </g>
+
+                <!-- Position 6: TRANSFORMATION -->
+                <g class="position-node" data-position="transformation" transform="translate(790, 200)">
+                    <circle class="node-glow" r="42" fill="url(#transformationGrad)" filter="url(#glow)" opacity="0.4" />
+                    <circle class="node-circle" r="32" fill="url(#transformationGrad)" />
+                    <text class="node-label" y="-3">TRANS-</text>
+                    <text class="node-label" y="9">FORM</text>
+                    <text class="node-number" y="21">6</text>
+                </g>
+
+                <!-- Position 7: GREAT WAY -->
+                <g class="position-node" data-position="great-way" transform="translate(850, 80)">
+                    <circle class="node-glow" r="42" fill="url(#greatwayGrad)" filter="url(#glow)" opacity="0.4" />
+                    <circle class="node-circle" r="32" fill="url(#greatwayGrad)" />
+                    <text class="node-label" y="-3">GREAT</text>
+                    <text class="node-label" y="9">WAY</text>
+                    <text class="node-number" y="21">7</text>
+                </g>
+
+            </svg>
+
+            <!-- Narration overlay -->
+            <div class="narration" id="narration">
+                <div class="narration-text" id="narration-text"></div>
+                <div class="narration-step" id="narration-step"></div>
+            </div>
+        </div>
+
+        <div class="info-panel" id="info-panel">
+            <h2>The Archetypal Process</h2>
+            <p>Click any position to explore its role, or press <strong>Play Journey</strong> to watch the flow of consciousness unfold step by step.</p>
+            <p>The animated symbols show the nature of each relationship: hands reaching through the Veil, water drops of potential falling as catalyst, lightning sparks of stimulus, crystals of experience forming, the fork of choice at transformation, and the butterfly of emergence rising into the Great Way.</p>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-symbol"><svg viewBox="0 0 24 24" width="20" height="20"><use href="#hand-reaching" fill="#ff00ff"/></svg></div>
+                <span>Reaching</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-symbol"><svg viewBox="0 0 10 14" width="12" height="16"><use href="#water-droplet" fill="#cc33ff"/></svg></div>
+                <span>Potentiating</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-symbol"><svg viewBox="0 0 12 20" width="12" height="18"><use href="#lightning" fill="#ffcc00"/></svg></div>
+                <span>Acting Upon</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-symbol"><svg viewBox="0 0 16 20" width="14" height="18"><use href="#crystal" fill="none" stroke="#33ff66" stroke-width="1.5"/></svg></div>
+                <span>Recording</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-symbol"><svg viewBox="0 0 20 16" width="18" height="14"><use href="#fork" fill="none" stroke="#ff3366" stroke-width="2"/></svg></div>
+                <span>Crossroads</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-symbol"><svg viewBox="0 0 24 20" width="20" height="16"><use href="#butterfly" fill="#6633ff"/></svg></div>
+                <span>Emerging</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const positionData = {
+            'matrix': {
+                title: 'THE MATRIX',
+                relationship: 'The conscious self, reaching toward potential',
+                description: 'The Matrix is the conscious, active, masculine principle—full of desire but empty of content. Like an empty vessel tilted toward fullness, it reaches toward the Potentiator seeking completion. Through the Veil, this reaching is mysterious, requiring faith and effort.',
+                cards: [
+                    { cycle: 'mind', name: 'The Magician', class: 'mind' },
+                    { cycle: 'body', name: 'Justice', class: 'body' },
+                    { cycle: 'spirit', name: 'The Devil', class: 'spirit' }
+                ],
+                flowId: 'flow-reaching'
+            },
+            'potentiator': {
+                title: 'THE POTENTIATOR',
+                relationship: 'The unconscious reservoir, hidden behind the Veil',
+                description: 'The Potentiator is the vast ocean of potential—the unconscious, passive, feminine principle containing all that can be known. Hidden behind the Veil, its treasures must be sought through inner work. When activated by the Matrix\'s reaching, it releases catalyst like water drops falling.',
+                cards: [
+                    { cycle: 'mind', name: 'High Priestess', class: 'mind' },
+                    { cycle: 'body', name: 'The Sage', class: 'body' },
+                    { cycle: 'spirit', name: 'The Tower', class: 'spirit' }
+                ],
+                flowId: 'flow-potentiating'
+            },
+            'catalyst': {
+                title: 'THE CATALYST',
+                relationship: 'Experience arising, acting upon consciousness',
+                description: 'Catalyst is what happens to us—the sparks of experience that demand response. It acts like lightning, sudden and illuminating, requiring interpretation. Interestingly, apparently negative catalyst often offers the clearest path to positive polarization.',
+                cards: [
+                    { cycle: 'mind', name: 'The Empress', class: 'mind' },
+                    { cycle: 'body', name: 'Wheel of Fortune', class: 'body' },
+                    { cycle: 'spirit', name: 'The Star', class: 'spirit' }
+                ],
+                flowId: 'flow-acting'
+            },
+            'experience': {
+                title: 'THE EXPERIENCE',
+                relationship: 'Recording and integrating what has been processed',
+                description: 'Experience is where catalyst crystallizes into understanding. Like crystals slowly forming, it records and integrates what has been learned, creating layers of wisdom. This is where catalyst becomes—or fails to become—true knowing.',
+                cards: [
+                    { cycle: 'mind', name: 'The Emperor', class: 'mind' },
+                    { cycle: 'body', name: 'Enchantress', class: 'body' },
+                    { cycle: 'spirit', name: 'The Moon', class: 'spirit' }
+                ],
+                flowId: 'flow-recording'
+            },
+            'significator': {
+                title: 'THE SIGNIFICATOR',
+                relationship: 'The living being—YOU—processing through all stages',
+                description: 'The Significator is the total self—the eye of awareness witnessing and experiencing all. It is both actor and acted upon, the harvest of all incarnational biases. All streams flow into and through the Significator; it is the "I" that reaches, processes, chooses, and becomes.',
+                cards: [
+                    { cycle: 'mind', name: 'Hierophant', class: 'mind' },
+                    { cycle: 'body', name: 'The Hanged Man', class: 'body' },
+                    { cycle: 'spirit', name: 'The Sun', class: 'spirit' }
+                ],
+                flowId: 'flow-accumulating'
+            },
+            'transformation': {
+                title: 'THE TRANSFORMATION',
+                relationship: 'The crossroads—where polarity is chosen',
+                description: 'Transformation is the fork in the path—the liminal threshold where choice determines destiny. Service to Others or Service to Self: one path must be sacrificed to walk the other. We cannot proceed until a clear choice is made. This is the death that precedes rebirth.',
+                cards: [
+                    { cycle: 'mind', name: 'The Two Paths', class: 'mind' },
+                    { cycle: 'body', name: 'Death', class: 'body' },
+                    { cycle: 'spirit', name: 'Judgement', class: 'spirit' }
+                ],
+                flowId: 'flow-crossroads'
+            },
+            'great-way': {
+                title: 'THE GREAT WAY',
+                relationship: 'The ongoing journey—the environment of evolution',
+                description: 'The Great Way is the path itself—not a destination but the eternal process of becoming. Having chosen at Transformation, we now walk the Way like a butterfly emerging and rising. It is always active, the dance floor of consciousness, the ongoing journey home.',
+                cards: [
+                    { cycle: 'mind', name: 'The Chariot', class: 'mind' },
+                    { cycle: 'body', name: 'Temperance', class: 'body' },
+                    { cycle: 'spirit', name: 'The World', class: 'spirit' }
+                ],
+                flowId: 'flow-emerging'
+            }
+        };
+
+        const journeyNarration = [
+            {
+                position: 'matrix',
+                text: 'The journey begins with the MATRIX—the conscious self, aware but incomplete, reaching out toward what it senses but cannot see...',
+                step: 'Step 1 of 7: The Reaching'
+            },
+            {
+                position: 'potentiator',
+                text: 'Beyond the VEIL lies the POTENTIATOR—the vast unconscious holding all potential. The reaching activates it, and catalyst begins to flow like water through hidden channels...',
+                step: 'Step 2 of 7: The Hidden Reservoir'
+            },
+            {
+                position: 'catalyst',
+                text: 'CATALYST arrives—the lightning flash of experience. Things happen. Life acts upon us, demanding response, offering choice in shades of grey...',
+                step: 'Step 3 of 7: The Spark'
+            },
+            {
+                position: 'experience',
+                text: 'What is processed becomes EXPERIENCE—crystallizing into memory, understanding, bias. Layer by layer, we record what we have learned...',
+                step: 'Step 4 of 7: The Crystal'
+            },
+            {
+                position: 'significator',
+                text: 'All streams flow into the SIGNIFICATOR—the living "I" that witnesses, processes, and becomes. The eye of awareness at the center of the journey...',
+                step: 'Step 5 of 7: The Self'
+            },
+            {
+                position: 'transformation',
+                text: 'The path forks at TRANSFORMATION—the crossroads where polarity must be chosen. Service to Others or Service to Self. One way must be released to walk the other...',
+                step: 'Step 6 of 7: The Choice'
+            },
+            {
+                position: 'great-way',
+                text: 'And so we emerge into the GREAT WAY—not an ending but the eternal dance, the ongoing journey of consciousness returning to the One.',
+                step: 'Step 7 of 7: The Journey'
+            }
+        ];
+
+        let isPlaying = false;
+        let currentStep = -1;
+        let playTimeout = null;
+
+        // Node click handlers
+        document.querySelectorAll('.position-node').forEach(node => {
+            node.addEventListener('click', () => {
+                if (isPlaying) return;
+                const position = node.dataset.position;
+                showPositionInfo(position);
+                highlightPosition(position);
+            });
+        });
+
+        function showPositionInfo(position) {
+            const data = positionData[position];
+            const panel = document.getElementById('info-panel');
+            panel.classList.add('highlight-panel');
+            panel.innerHTML = `
+                <h2>${data.title}</h2>
+                <p class="relationship">${data.relationship}</p>
+                <p>${data.description}</p>
+                <div class="cards-row">
+                    ${data.cards.map(card => `
+                        <div class="card-mini ${card.class}">
+                            <div class="cycle">${card.cycle}</div>
+                            <div class="name">${card.name}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function highlightPosition(position) {
+            // Reset all
+            document.querySelectorAll('.position-node').forEach(n => {
+                n.classList.remove('highlighted', 'dimmed');
+            });
+            document.querySelectorAll('.flow-group').forEach(f => {
+                f.classList.remove('highlighted', 'dimmed');
+            });
+
+            // Highlight selected
+            const node = document.querySelector(`[data-position="${position}"]`);
+            if (node) node.classList.add('highlighted');
+
+            // Highlight associated flow
+            const data = positionData[position];
+            if (data && data.flowId) {
+                const flow = document.getElementById(data.flowId);
+                if (flow) flow.classList.add('highlighted');
+            }
+        }
+
+        function resetHighlights() {
+            document.querySelectorAll('.position-node').forEach(n => {
+                n.classList.remove('highlighted', 'dimmed');
+            });
+            document.querySelectorAll('.flow-group').forEach(f => {
+                f.classList.remove('highlighted', 'dimmed');
+            });
+            document.getElementById('info-panel').classList.remove('highlight-panel');
+        }
+
+        // Play button
+        document.getElementById('play-btn').addEventListener('click', () => {
+            if (isPlaying) {
+                stopJourney();
+            } else {
+                startJourney();
+            }
+        });
+
+        // Reset button
+        document.getElementById('reset-btn').addEventListener('click', () => {
+            stopJourney();
+            resetHighlights();
+            document.getElementById('narration').classList.remove('visible');
+            document.getElementById('info-panel').innerHTML = `
+                <h2>The Archetypal Process</h2>
+                <p>Click any position to explore its role, or press <strong>Play Journey</strong> to watch the flow of consciousness unfold step by step.</p>
+                <p>The animated symbols show the nature of each relationship: hands reaching through the Veil, water drops of potential falling as catalyst, lightning sparks of stimulus, crystals of experience forming, the fork of choice at transformation, and the butterfly of emergence rising into the Great Way.</p>
+            `;
+        });
+
+        // Veil toggle
+        let veilParted = false;
+        document.getElementById('veil-btn').addEventListener('click', () => {
+            const veil = document.getElementById('the-veil');
+            veilParted = !veilParted;
+            if (veilParted) {
+                veil.style.opacity = '0.15';
+                veil.style.transform = 'scaleX(0.3)';
+            } else {
+                veil.style.opacity = '';
+                veil.style.transform = '';
+            }
+        });
+
+        function startJourney() {
+            isPlaying = true;
+            currentStep = -1;
+            document.getElementById('play-btn').textContent = '⏸ Pause';
+            document.getElementById('play-btn').classList.add('playing');
+
+            // Dim everything first
+            document.querySelectorAll('.position-node').forEach(n => n.classList.add('dimmed'));
+            document.querySelectorAll('.flow-group').forEach(f => f.classList.add('dimmed'));
+
+            nextStep();
+        }
+
+        function stopJourney() {
+            isPlaying = false;
+            if (playTimeout) clearTimeout(playTimeout);
+            document.getElementById('play-btn').textContent = '▶ Play Journey';
+            document.getElementById('play-btn').classList.remove('playing');
+            document.getElementById('narration').classList.remove('visible');
+        }
+
+        function nextStep() {
+            if (!isPlaying) return;
+
+            currentStep++;
+
+            if (currentStep >= journeyNarration.length) {
+                // Journey complete
+                stopJourney();
+                resetHighlights();
+                document.getElementById('info-panel').innerHTML = `
+                    <h2>Journey Complete</h2>
+                    <p>You have witnessed the archetypal flow—from the Matrix's reaching through the Veil, through Catalyst and Experience, into the Significator's awareness, through the Transformation's choice, and into the Great Way's eternal dance.</p>
+                    <p>This is the story of every moment, every lifetime, every return to the One Infinite Creator.</p>
+                `;
+                return;
+            }
+
+            const step = journeyNarration[currentStep];
+
+            // Update highlights
+            document.querySelectorAll('.position-node').forEach(n => {
+                n.classList.remove('highlighted');
+                n.classList.add('dimmed');
+            });
+            document.querySelectorAll('.flow-group').forEach(f => {
+                f.classList.remove('highlighted');
+                f.classList.add('dimmed');
+            });
+
+            // Highlight current and all previous
+            for (let i = 0; i <= currentStep; i++) {
+                const pos = journeyNarration[i].position;
+                const node = document.querySelector(`[data-position="${pos}"]`);
+                if (node) {
+                    node.classList.remove('dimmed');
+                    if (i === currentStep) node.classList.add('highlighted');
+                }
+                const data = positionData[pos];
+                if (data && data.flowId) {
+                    const flow = document.getElementById(data.flowId);
+                    if (flow) {
+                        flow.classList.remove('dimmed');
+                        if (i === currentStep) flow.classList.add('highlighted');
+                    }
+                }
+            }
+
+            // Show narration
+            const narration = document.getElementById('narration');
+            document.getElementById('narration-text').textContent = step.text;
+            document.getElementById('narration-step').textContent = step.step;
+            narration.classList.add('visible');
+
+            // Update info panel
+            showPositionInfo(step.position);
+
+            // Schedule next step
+            playTimeout = setTimeout(nextStep, 6000);
+        }
+    </script>
+</body>
+</html>
