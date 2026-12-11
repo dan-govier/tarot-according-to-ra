@@ -102,6 +102,12 @@
             box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
         }
 
+        .control-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+            box-shadow: none;
+        }
+
         .control-btn.playing {
             background: rgba(255, 51, 102, 0.2);
             border-color: #ff3366;
@@ -641,7 +647,7 @@
         @media (max-width: 768px) {
             h1 { font-size: 1.3rem; }
             .subtitle { font-size: 0.9rem; }
-            .controls { flex-wrap: wrap; }
+            .controls { flex-wrap: wrap; gap: 8px; }
             .control-btn { padding: 8px 15px; font-size: 0.75rem; }
             .info-panel { padding: 15px; }
             .info-panel h2 { font-size: 1rem; }
@@ -681,6 +687,8 @@
 
         <div class="controls">
             <button class="control-btn" id="play-btn">&#9658; Play Journey</button>
+            <button class="control-btn step-btn" id="prev-step-btn" aria-label="Previous step" disabled>&#9664; Back</button>
+            <button class="control-btn step-btn" id="next-step-btn" aria-label="Next step">Next &#9654;</button>
             <button class="control-btn" id="reset-btn">Reset</button>
             <button class="control-btn" id="veil-btn">Toggle Veil</button>
         </div>
@@ -996,7 +1004,7 @@
 
         <div class="info-panel" id="info-panel">
             <h2>The Archetypal Process</h2>
-            <p>Click any position to explore its role, or press <strong>Play Journey</strong> to watch the flow of consciousness unfold step by step.</p>
+            <p>Click any position to explore its role, press <strong>Play Journey</strong> to watch the flow of consciousness unfold, or use <strong>Next</strong> and <strong>Back</strong> to move through it at your own pace.</p>
             <p>The animated symbols show the nature of each relationship: hands reaching through the Veil, water drops of potential falling as catalyst, lightning sparks of stimulus, crystals of experience forming, the fork of choice at transformation, and the butterfly of emergence rising into the Great Way.</p>
         </div>
 
@@ -1379,23 +1387,36 @@
             document.getElementById('info-panel').classList.remove('highlight-panel');
         }
 
-        // Play button
+        // Play button: plays from where you are, pauses without losing your place
         document.getElementById('play-btn').addEventListener('click', () => {
             if (isPlaying) {
-                stopJourney();
+                pauseJourney();
             } else {
                 startJourney();
             }
         });
 
+        // Step through the journey at your own pace
+        document.getElementById('prev-step-btn').addEventListener('click', () => stepBy(-1));
+        document.getElementById('next-step-btn').addEventListener('click', () => stepBy(1));
+        document.addEventListener('keydown', (e) => {
+            if (e.target.closest('input, textarea, select')) return;
+            if (document.getElementById('card-modal').classList.contains('visible')) return;
+            if (e.key === 'ArrowRight') stepBy(1);
+            if (e.key === 'ArrowLeft') stepBy(-1);
+        });
+
         // Reset button
         document.getElementById('reset-btn').addEventListener('click', () => {
-            stopJourney();
+            pauseJourney();
+            currentStep = -1;
             resetHighlights();
             document.getElementById('narration').classList.remove('visible');
+            setPlayLabel();
+            updateStepButtons();
             document.getElementById('info-panel').innerHTML = `
                 <h2>The Archetypal Process</h2>
-                <p>Click any position to explore its role, or press <strong>Play Journey</strong> to watch the flow of consciousness unfold step by step.</p>
+                <p>Click any position to explore its role, press <strong>Play Journey</strong> to watch the flow of consciousness unfold, or use <strong>Next</strong> and <strong>Back</strong> to move through it at your own pace.</p>
                 <p>The animated symbols show the nature of each relationship: hands reaching through the Veil, water drops of potential falling as catalyst, lightning sparks of stimulus, crystals of experience forming, the fork of choice at transformation, and the butterfly of emergence rising into the Great Way.</p>
             `;
         });
@@ -1422,47 +1443,92 @@
             veil.classList.toggle('parted', veilParted);
         });
 
+        // How long each step stays up when playing: long enough to read the
+        // narration and the panel below it, then a few seconds to let it sit.
+        function holdTime(step) {
+            const words = step.text.split(/\s+/).length;
+            return Math.max(11000, 5000 + words * 300);
+        }
+
+        function journeyStarted() {
+            return currentStep >= 0 && currentStep < journeyNarration.length;
+        }
+
+        function setPlayLabel() {
+            const btn = document.getElementById('play-btn');
+            if (isPlaying) {
+                btn.textContent = '⏸ Pause';
+                btn.classList.add('playing');
+            } else {
+                btn.textContent = journeyStarted() ? '▶ Resume' : '▶ Play Journey';
+                btn.classList.remove('playing');
+            }
+        }
+
+        function updateStepButtons() {
+            document.getElementById('prev-step-btn').disabled = currentStep <= 0;
+            document.getElementById('next-step-btn').disabled = currentStep >= journeyNarration.length;
+        }
+
+        function scheduleNext() {
+            if (playTimeout) clearTimeout(playTimeout);
+            playTimeout = setTimeout(() => {
+                if (!isPlaying) return;
+                if (currentStep + 1 >= journeyNarration.length) {
+                    isPlaying = false;
+                    finishJourney();
+                } else {
+                    showStep(currentStep + 1);
+                    scheduleNext();
+                }
+            }, holdTime(journeyNarration[currentStep]));
+        }
+
         function startJourney() {
             isPlaying = true;
-            currentStep = -1;
-            document.getElementById('play-btn').textContent = '⏸ Pause';
-            document.getElementById('play-btn').classList.add('playing');
-
-            // Dim everything first
-            document.querySelectorAll('.position-node').forEach(n => n.classList.add('dimmed'));
-            document.querySelectorAll('.flow-group').forEach(f => f.classList.add('dimmed'));
-
-            nextStep();
+            if (!journeyStarted()) {
+                showStep(0);
+            }
+            setPlayLabel();
+            scheduleNext();
         }
 
-        function stopJourney() {
+        function pauseJourney() {
             isPlaying = false;
             if (playTimeout) clearTimeout(playTimeout);
-            document.getElementById('play-btn').textContent = '▶ Play Journey';
-            document.getElementById('play-btn').classList.remove('playing');
-            document.getElementById('narration').classList.remove('visible');
+            setPlayLabel();
         }
 
-        function nextStep() {
-            if (!isPlaying) return;
-
-            currentStep++;
-
-            if (currentStep >= journeyNarration.length) {
-                // Journey complete
-                stopJourney();
-                resetHighlights();
-                document.getElementById('info-panel').innerHTML = `
-                    <h2>Journey Complete</h2>
-                    <p>You have witnessed the archetypal flow—from the Matrix's reaching through the Veil, through Catalyst and Experience, into the Significator's awareness, through the Transformation's choice, and into the Great Way's eternal dance.</p>
-                    <p>This is the story of every moment, every lifetime, every return to the One Infinite Creator.</p>
-                `;
-                return;
+        function stepBy(direction) {
+            pauseJourney();
+            const target = currentStep < 0 ? 0 : currentStep + direction;
+            if (target < 0) return;
+            if (target >= journeyNarration.length) {
+                finishJourney();
+            } else {
+                showStep(target);
             }
+            setPlayLabel();
+        }
 
+        function finishJourney() {
+            currentStep = journeyNarration.length;
+            resetHighlights();
+            document.getElementById('narration').classList.remove('visible');
+            document.getElementById('info-panel').innerHTML = `
+                <h2>Journey Complete</h2>
+                <p>You have witnessed the archetypal flow—from the Matrix's reaching through the Veil, through Catalyst and Experience, into the Significator's awareness, through the Transformation's choice, and into the Great Way's eternal dance.</p>
+                <p>This is the story of every moment, every lifetime, every return to the One Infinite Creator.</p>
+            `;
+            setPlayLabel();
+            updateStepButtons();
+        }
+
+        function showStep(index) {
+            currentStep = index;
             const step = journeyNarration[currentStep];
 
-            // Update highlights
+            // Dim everything, then light the steps walked so far
             document.querySelectorAll('.position-node').forEach(n => {
                 n.classList.remove('highlighted');
                 n.classList.add('dimmed');
@@ -1472,10 +1538,9 @@
                 f.classList.add('dimmed');
             });
 
-            // Highlight current and all previous
             for (let i = 0; i <= currentStep; i++) {
                 const pos = journeyNarration[i].position;
-                const node = document.querySelector(`[data-position="${pos}"]`);
+                const node = document.querySelector(`.position-node[data-position="${pos}"]`);
                 if (node) {
                     node.classList.remove('dimmed');
                     if (i === currentStep) node.classList.add('highlighted');
@@ -1490,17 +1555,13 @@
                 }
             }
 
-            // Show narration
             const narration = document.getElementById('narration');
             document.getElementById('narration-text').textContent = step.text;
             document.getElementById('narration-step').textContent = step.step;
             narration.classList.add('visible');
 
-            // Update info panel
             showPositionInfo(step.position);
-
-            // Schedule next step
-            playTimeout = setTimeout(nextStep, 6000);
+            updateStepButtons();
         }
 
         // Card popup modal handlers
