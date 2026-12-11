@@ -192,6 +192,12 @@ let currentDeck = 0;      // detail view deck: 0=Ra/Fathman, 1=RWS, 2=Thoth
 let currentGridDeck = 0;  // grid deck
 let previousView = null;
 let gridScrollY = 0;
+// Browser history: each view gets its own address (?card=5, ?cycle=mind, ?position=catalyst),
+// so the phone's Back button moves back through the app instead of leaving it.
+let restoringHistory = false;
+let lastFocus = null;
+let appHistoryDepth = 0;
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 // Must match the "Mobile Portrait Mode" media query in styles.css
 const mobileGridQuery = window.matchMedia('(max-width: 500px), (max-width: 768px) and (orientation: portrait)');
@@ -314,7 +320,7 @@ function handleGridActivate(target) {
 }
 
 function initializeEventListeners() {
-    document.getElementById('home-button').addEventListener('click', () => showView('grid'));
+    document.getElementById('home-button').addEventListener('click', goHome);
 
     document.getElementById('theme-toggle').addEventListener('click', () => {
         document.body.classList.toggle('light-mode');
@@ -368,7 +374,7 @@ function initializeEventListeners() {
         } else if (e.key === 'ArrowRight') {
             navigateCard(1);
         } else if (e.key === 'Escape') {
-            showView(previousView === 'focused' ? 'focused' : 'grid');
+            goBackInApp();
         }
     });
 
@@ -398,6 +404,80 @@ function initializeEventListeners() {
         mobileGridQuery.addEventListener('change', applyGridLayout);
     } else if (mobileGridQuery.addListener) {
         mobileGridQuery.addListener(applyGridLayout);
+    }
+
+    window.addEventListener('popstate', (e) => {
+        if (appHistoryDepth > 0) appHistoryDepth--;
+        renderFromState(e.state || stateFromURL());
+    });
+}
+
+// ---- Browser history ----
+
+function urlForState(state) {
+    const params = new URLSearchParams();
+    if (state.view === 'detail') params.set('card', state.card);
+    else if (state.view === 'focused') params.set(state.type, state.value);
+    const query = params.toString();
+    return window.location.pathname + (query ? '?' + query : '');
+}
+
+function recordState(state, replace) {
+    if (restoringHistory) return;
+    const url = urlForState(state);
+    if (replace || (history.state && history.state.view === state.view && urlForState(history.state) === url)) {
+        history.replaceState(state, '', url);
+    } else {
+        history.pushState(state, '', url);
+        appHistoryDepth++;
+    }
+}
+
+function stateFromURL() {
+    const params = new URLSearchParams(window.location.search);
+    const card = parseInt(params.get('card'), 10);
+    if (card >= 1 && card <= 22) return { view: 'detail', card, from: 'grid' };
+    const cycle = params.get('cycle');
+    if (CYCLES.includes(cycle)) return { view: 'focused', type: 'cycle', value: cycle };
+    const position = params.get('position');
+    if (POSITIONS.some(p => p.key === position)) {
+        return { view: 'focused', type: 'position', value: position };
+    }
+    return { view: 'grid' };
+}
+
+function renderFromState(state) {
+    restoringHistory = true;
+    try {
+        if (state.view === 'detail' && tarotData[state.card]) {
+            if (state.from === 'focused' && state.focus) {
+                showFocusedView(state.focus.type, state.focus.value);
+            }
+            showCardDetail(state.card, state.from || 'grid');
+        } else if (state.view === 'focused') {
+            showFocusedView(state.type, state.value);
+        } else {
+            showView('grid');
+        }
+    } finally {
+        restoringHistory = false;
+    }
+}
+
+function goHome() {
+    if (currentView === 'grid') return;
+    showView('grid');
+    recordState({ view: 'grid' });
+}
+
+// Escape on a card goes back the same way the Back button would.
+function goBackInApp() {
+    if (appHistoryDepth > 0) {
+        history.back();
+    } else if (previousView === 'focused' && lastFocus) {
+        showFocusedView(lastFocus.type, lastFocus.value);
+    } else {
+        goHome();
     }
 }
 
@@ -536,6 +616,8 @@ function showFocusedView(type, value) {
     }
 
     showView('focused');
+    lastFocus = { type, value };
+    recordState({ view: 'focused', type, value });
 }
 
 function addFocusedCard(num, card, container) {
@@ -624,6 +706,7 @@ function renderLevels(levels) {
 }
 
 function showCardDetail(archetypeNum, fromView) {
+    const alreadyOnCard = currentView === 'detail';
     previousView = fromView || (currentView === 'detail' ? previousView : currentView);
     currentCard = archetypeNum;
     const card = tarotData[archetypeNum];
@@ -663,6 +746,14 @@ function showCardDetail(archetypeNum, fromView) {
 
     updateCardImage();
     showView('detail');
+    // Moving card to card (arrows or swipe) replaces the address, so Back
+    // returns to the grid or group you came from rather than every card seen.
+    recordState({
+        view: 'detail',
+        card: archetypeNum,
+        from: previousView === 'focused' ? 'focused' : 'grid',
+        focus: previousView === 'focused' ? lastFocus : null
+    }, alreadyOnCard);
 }
 
 function updateCardImage() {
@@ -682,9 +773,11 @@ function navigateCard(direction) {
     showCardDetail(newCard, previousView);
 }
 
+// Opens whatever the address asks for (a card, a cycle or a position) on first load.
 function openCardFromURL() {
-    const n = parseInt(new URLSearchParams(window.location.search).get('card'), 10);
-    if (n >= 1 && n <= 22) showCardDetail(n, 'grid');
+    const state = stateFromURL();
+    renderFromState(state);
+    history.replaceState(state, '', urlForState(state));
 }
 
 // Start-up: build the right grid layout straight away (no flash of the desktop grid on phones),
