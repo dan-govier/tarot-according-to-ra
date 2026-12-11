@@ -1592,13 +1592,26 @@
             // Set the link to the main app card view
             document.getElementById('modal-link').href = 'index.html?card=' + card.archetype;
 
-            // Show modal
+            // Show modal. It gets its own history entry, so the phone's
+            // Back button closes it instead of leaving the page.
+            if (!cardModal.classList.contains('visible')) {
+                history.pushState({ cardModal: true }, '');
+            }
             cardModal.classList.add('visible');
         }
 
         function hideCardModal() {
-            cardModal.classList.remove('visible');
+            if (!cardModal.classList.contains('visible')) return;
+            if (history.state && history.state.cardModal) {
+                history.back(); // the popstate handler below closes it
+            } else {
+                cardModal.classList.remove('visible');
+            }
         }
+
+        window.addEventListener('popstate', () => {
+            cardModal.classList.remove('visible');
+        });
 
         // Close modal handlers
         modalClose.addEventListener('click', hideCardModal);
