@@ -1651,3 +1651,21 @@ input[type="range"]::-moz-range-thumb {
         padding-top: 2px;
     }
 }
+
+/* Phones: cycle and position pages show cards two across instead of one long column */
+@media (max-width: 500px), (max-width: 768px) and (orientation: portrait) {
+    .focused-cards-wrapper {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: stretch;
+        gap: 12px;
+        overflow-x: visible;
+    }
+
+    .focused-cards-wrapper .card-cell {
+        width: calc(50% - 6px) !important;
+        min-width: 0;
+        max-width: 190px;
+    }
+}
