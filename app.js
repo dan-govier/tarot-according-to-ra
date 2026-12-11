@@ -141,32 +141,10 @@ const basicCardData = {
     22: { name: "The Fool", raName: "The Choice", cycle: "spirit", position: "choice" }
 };
 
-// Load enhanced descriptions from JSON with multiple fallback paths
-async function loadEnhancedData() {
-    const possiblePaths = [
-        'tarot_card_descriptions.json',
-        './tarot_card_descriptions.json',
-        '/tarot_card_descriptions.json',
-        'public/tarot_card_descriptions.json'
-    ];
 
-    let enhancedData = null;
-
-    for (const path of possiblePaths) {
-        try {
-            const response = await fetch(path);
-            if (response.ok) {
-                enhancedData = await response.json();
-                console.log(`Loaded enhanced data from: ${path}`);
-                break;
-            }
-        } catch (error) {
-            console.log(`Could not load from ${path}`);
-        }
-    }
-
-    // Merge enhanced data with basic data and image paths
-    for (let num in basicCardData) {
+// Merge the basic data, image paths and (optionally) the enhanced JSON descriptions into tarotData
+function mergeCardData(enhancedData) {
+    for (const num in basicCardData) {
         tarotData[num] = {
             ...basicCardData[num],
             images: imagePaths[num],
@@ -174,14 +152,15 @@ async function loadEnhancedData() {
             character: "",
             symbols: [],
             levels: {},
+            raNote: "",
             raQuotes: [],
-            polarized: {},
+            polarizedExpressions: {},
             distortions: [],
             jungian: "",
-            lacanian: ""
+            lacanian: "",
+            sources: []
         };
 
-        // If we have enhanced data for this card, merge it in
         if (enhancedData && enhancedData[num]) {
             tarotData[num] = {
                 ...tarotData[num],
@@ -190,44 +169,123 @@ async function loadEnhancedData() {
             };
         }
     }
+}
 
-    if (enhancedData) {
-        console.log('Enhanced card data loaded successfully!');
-    } else {
-        console.log('Using basic card data (no enhanced descriptions found)');
+// Load enhanced descriptions from JSON
+async function loadEnhancedData() {
+    try {
+        const response = await fetch('tarot_card_descriptions.json');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        mergeCardData(await response.json());
+        return true;
+    } catch (error) {
+        console.warn('Could not load card descriptions; showing basic card data only.', error);
+        return false;
     }
 }
+
 
 // Application State
 let currentView = 'grid';
 let currentCard = null;
-let currentDeck = 0; // 0=Ra/Fathman, 1=RWS, 2=Thoth
+let currentDeck = 0;      // detail view deck: 0=Ra/Fathman, 1=RWS, 2=Thoth
+let currentGridDeck = 0;  // grid deck
 let previousView = null;
+let gridScrollY = 0;
 
-// Initialize the app
-document.addEventListener('DOMContentLoaded', async () => {
-    await loadEnhancedData();
-    initializeEventListeners();
-    initializeTheme();
-    handleMobileGrid();
-    showView('grid');
+// Must match the "Mobile Portrait Mode" media query in styles.css
+const mobileGridQuery = window.matchMedia('(max-width: 500px), (max-width: 768px) and (orientation: portrait)');
 
-    // Re-handle mobile grid on resize
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-            handleMobileGrid();
-        }, 250);
+// The desktop grid as written in index.html, kept so we can switch back without reloading the page
+let desktopGrid = null;
+const shortNames = {};
+
+const POSITIONS = [
+    { key: 'matrix', label: 'Matrix' },
+    { key: 'potentiator', label: 'Poten&shy;tiator' },
+    { key: 'catalyst', label: 'Catalyst' },
+    { key: 'experience', label: 'Experi&shy;ence' },
+    { key: 'significator', label: 'Signifi&shy;cator' },
+    { key: 'transformation', label: 'Trans&shy;formation' },
+    { key: 'great-way', label: 'Great Way' }
+];
+const CYCLES = ['mind', 'body', 'spirit'];
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+function captureDesktopGrid() {
+    const header = document.querySelector('.grid-header');
+    const content = document.querySelector('.grid-content');
+    desktopGrid = { header: header.innerHTML, content: content.innerHTML };
+    content.querySelectorAll('.card-cell[data-archetype]').forEach(cell => {
+        const name = cell.querySelector('.card-name');
+        if (name) shortNames[cell.dataset.archetype] = name.textContent.trim();
     });
+}
 
-    // Handle orientation change on mobile
-    window.addEventListener('orientationchange', () => {
-        setTimeout(() => {
-            location.reload();
-        }, 100);
+function findArchetype(cycle, position) {
+    for (const [num, card] of Object.entries(basicCardData)) {
+        if (card.cycle === cycle && card.position === position && num !== '22') return num;
+    }
+    return null;
+}
+
+function buildMobileGrid(header, content) {
+    header.innerHTML = '<div class="spacer"></div>' + CYCLES.map(cycle =>
+        `<div class="column-header mobile-cycle" data-cycle="${cycle}" role="button" tabindex="0">${cycle.toUpperCase()}</div>`
+    ).join('');
+
+    content.innerHTML = POSITIONS.map(pos => {
+        let row = `<div class="row-header mobile-position" data-position="${pos.key}" role="button" tabindex="0">${pos.label}</div>`;
+        CYCLES.forEach(cycle => {
+            const num = findArchetype(cycle, pos.key);
+            if (!num) {
+                row += '<div class="card-cell card-placeholder"></div>';
+                return;
+            }
+            const card = basicCardData[num];
+            const label = shortNames[num] || card.name;
+            row += `
+                <div class="card-cell mobile-card cycle-${cycle}" data-archetype="${num}" data-cycle="${cycle}" data-position="${pos.key}">
+                    <img src="${imagePaths[num].ra}" alt="${escapeHTML(card.name)}">
+                    <span class="card-name">${escapeHTML(label)}</span>
+                </div>`;
+        });
+        return row;
+    }).join('');
+}
+
+// Switch the grid between the 7-column desktop layout and the 3-column phone layout.
+// Called on load and whenever the media query changes; never reloads the page.
+function applyGridLayout() {
+    const header = document.querySelector('.grid-header');
+    const content = document.querySelector('.grid-content');
+    if (!header || !content || !desktopGrid) return;
+
+    const wantMobile = mobileGridQuery.matches;
+    const isMobile = content.classList.contains('mobile-rebuilt');
+    if (wantMobile === isMobile) return;
+
+    if (wantMobile) {
+        buildMobileGrid(header, content);
+        content.classList.add('mobile-rebuilt');
+    } else {
+        header.innerHTML = desktopGrid.header;
+        content.innerHTML = desktopGrid.content;
+        content.classList.remove('mobile-rebuilt');
+    }
+    makeGridFocusable();
+    updateGridDeckImages(currentGridDeck);
+}
+
+function makeGridFocusable() {
+    document.querySelectorAll('#grid-view .card-cell[data-archetype], #grid-view .column-header, #grid-view .row-header').forEach(el => {
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('role', 'button');
     });
-});
+}
 
 function initializeTheme() {
     // Default to dark mode for synthwave theme
@@ -235,272 +293,137 @@ function initializeTheme() {
     if (savedTheme === 'light') {
         document.body.classList.add('light-mode');
     }
-    // Dark mode is now the default, no class needed
 }
 
-function handleMobileGrid() {
-    const isMobile = window.innerWidth <= 768;
-    const isPortrait = window.innerHeight > window.innerWidth;
-    const gridHeader = document.querySelector('.grid-header');
-    const gridContent = document.querySelector('.grid-content');
-
-    if (!gridHeader || !gridContent) return;
-
-    console.log('handleMobileGrid called', { isMobile, isPortrait, dataLoaded: Object.keys(tarotData).length });
-
-    if (isMobile && isPortrait && !gridContent.classList.contains('mobile-rebuilt')) {
-        // Mark as rebuilt to avoid duplicate work
-        gridContent.classList.add('mobile-rebuilt');
-
-        // Rebuild header: empty corner + Mind/Body/Spirit
-        gridHeader.innerHTML = `
-            <div class="spacer"></div>
-            <div class="column-header mobile-cycle" data-cycle="mind">MIND</div>
-            <div class="column-header mobile-cycle" data-cycle="body">BODY</div>
-            <div class="column-header mobile-cycle" data-cycle="spirit">SPIRIT</div>
-        `;
-
-        // Rebuild grid content with 7 position rows
-        const positions = [
-            { name: 'MATRIX', key: 'matrix' },
-            { name: 'POTENTIATOR', key: 'potentiator' },
-            { name: 'CATALYST', key: 'catalyst' },
-            { name: 'EXPERIENCE', key: 'experience' },
-            { name: 'SIGNIFICATOR', key: 'significator' },
-            { name: 'TRANSFORMATION', key: 'transformation' },
-            { name: 'GREAT WAY', key: 'great-way' }
-        ];
-
-        const cycles = ['mind', 'body', 'spirit'];
-        let gridHTML = '';
-
-        positions.forEach((pos, rowIndex) => {
-            // Add position row header
-            gridHTML += `<div class="row-header mobile-position" data-position="${pos.key}">${pos.name}</div>`;
-
-            // Add cards for each cycle in this position
-            cycles.forEach(cycle => {
-                // Find card by matching cycle and position
-                let foundCard = null;
-                let foundNum = null;
-
-                for (const [num, data] of Object.entries(tarotData)) {
-                    if (num !== '22' && data.cycle === cycle && data.position === pos.key) {
-                        foundCard = data;
-                        foundNum = num;
-                        break;
-                    }
-                }
-
-                if (foundCard && foundNum) {
-                    // Get the cycle color class
-                    const cycleClass = `cycle-${cycle}`;
-                    gridHTML += `
-                        <div class="card-cell mobile-card ${cycleClass}" data-archetype="${foundNum}" data-cycle="${cycle}" data-position="${pos.key}" style="background: var(--bg-secondary) !important;">
-                            <img src="${foundCard.images.ra}" alt="${foundCard.name}">
-                            <span class="card-name">${foundCard.name}</span>
-                        </div>
-                    `;
-                } else {
-                    // Placeholder for missing cards
-                    console.log(`Missing card: ${cycle} ${pos.key}`);
-                    gridHTML += `<div class="card-cell card-placeholder" style="background: var(--bg-secondary) !important; opacity: 0.3;"></div>`;
-                }
-            });
-        });
-
-        gridContent.innerHTML = gridHTML;
-
-        // Reattach event listeners for mobile grid
-        attachMobileEventListeners();
-
-    } else if (!isMobile && gridContent.classList.contains('mobile-rebuilt')) {
-        // Switching back to desktop - reload page to restore original HTML
-        location.reload();
-    } else if (isMobile && !isPortrait && gridContent.classList.contains('mobile-rebuilt')) {
-        // Switching from portrait to landscape on mobile - reload
-        location.reload();
+function handleGridActivate(target) {
+    const cell = target.closest('.card-cell[data-archetype]');
+    if (cell) {
+        showCardDetail(parseInt(cell.dataset.archetype, 10));
+        return true;
     }
-}
-
-function attachMobileEventListeners() {
-    // Mobile card clicks
-    document.querySelectorAll('.mobile-card').forEach(cell => {
-        cell.style.cursor = 'pointer';
-        cell.style.pointerEvents = 'auto';
-
-        cell.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const archetype = parseInt(this.dataset.archetype);
-            showCardDetail(archetype);
-        }, true);
-    });
-
-    // Mobile cycle column header clicks
-    document.querySelectorAll('.mobile-cycle').forEach(header => {
-        header.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const cycle = this.dataset.cycle;
-            showFocusedView('cycle', cycle);
-        });
-    });
-
-    // Mobile position row header clicks
-    document.querySelectorAll('.mobile-position').forEach(header => {
-        header.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const position = this.dataset.position;
-            showFocusedView('position', position);
-        });
-    });
+    const header = target.closest('.column-header, .row-header');
+    if (header) {
+        if (header.dataset.position) {
+            showFocusedView('position', header.dataset.position);
+        } else if (header.dataset.cycle) {
+            showFocusedView('cycle', header.dataset.cycle);
+        }
+        return true;
+    }
+    return false;
 }
 
 function initializeEventListeners() {
-    // Home button
-    document.getElementById('home-button').addEventListener('click', () => {
-        showView('grid');
-    });
+    document.getElementById('home-button').addEventListener('click', () => showView('grid'));
 
-    // Theme toggle
     document.getElementById('theme-toggle').addEventListener('click', () => {
         document.body.classList.toggle('light-mode');
         const isLight = document.body.classList.contains('light-mode');
         localStorage.setItem('theme', isLight ? 'light' : 'dark');
     });
 
-    // Grid deck slider
     const gridDeckSlider = document.getElementById('grid-deck-slider');
     if (gridDeckSlider) {
         gridDeckSlider.addEventListener('input', (e) => {
-            const deckIndex = parseInt(e.target.value);
-            updateGridDeckImages(deckIndex);
+            currentGridDeck = parseInt(e.target.value, 10);
+            updateGridDeckImages(currentGridDeck);
         });
     }
 
-    // Grid card clicks
-    document.querySelectorAll('.card-cell').forEach(cell => {
-        cell.style.cursor = 'pointer';
-        cell.style.pointerEvents = 'auto';
-
-        cell.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            const archetype = parseInt(this.dataset.archetype);
-            console.log('Card clicked:', archetype);
-            showCardDetail(archetype);
-        }, true);
+    // One delegated listener covers both grid layouts, so rebuilding the grid needs no re-binding
+    const gridView = document.getElementById('grid-view');
+    gridView.addEventListener('click', (e) => {
+        if (handleGridActivate(e.target)) e.preventDefault();
+    });
+    gridView.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && handleGridActivate(e.target)) e.preventDefault();
     });
 
-    // Fool card clicks
+    // The Fool
     document.querySelectorAll('.card-small').forEach(card => {
-        card.style.cursor = 'pointer';
-        card.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('Fool clicked');
-            showCardDetail(22);
-        }, true);
-    });
-
-    // Column header clicks (archetypal positions on desktop, cycles on mobile)
-    const isMobile = window.innerWidth <= 768;
-    if (!isMobile) {
-        document.querySelectorAll('.column-header').forEach((header, index) => {
-            header.addEventListener('click', () => {
-                const positions = ['matrix', 'potentiator', 'catalyst', 'experience', 'significator', 'transformation', 'great-way'];
-                showFocusedView('position', positions[index]);
-            });
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.addEventListener('click', () => showCardDetail(22));
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                showCardDetail(22);
+            }
         });
-
-        // Row header clicks (cycles on desktop)
-        document.querySelectorAll('.row-header').forEach((header, index) => {
-            header.addEventListener('click', () => {
-                const cycles = ['mind', 'body', 'spirit'];
-                showFocusedView('cycle', cycles[index]);
-            });
-        });
-    }
-
-    // Card navigation arrows
-    document.getElementById('prev-card').addEventListener('click', () => {
-        navigateCard(-1);
     });
 
-    document.getElementById('next-card').addEventListener('click', () => {
-        navigateCard(1);
-    });
+    document.getElementById('prev-card').addEventListener('click', () => navigateCard(-1));
+    document.getElementById('next-card').addEventListener('click', () => navigateCard(1));
 
-    // Deck slider (detail view)
     document.getElementById('deck-slider').addEventListener('input', (e) => {
-        currentDeck = parseInt(e.target.value);
+        currentDeck = parseInt(e.target.value, 10);
         updateCardImage();
     });
 
-    // Keyboard navigation
     document.addEventListener('keydown', (e) => {
-        if (currentView === 'detail') {
-            if (e.key === 'ArrowLeft') {
-                navigateCard(-1);
-            } else if (e.key === 'ArrowRight') {
-                navigateCard(1);
-            } else if (e.key === 'Escape') {
-                showView('grid');
-            }
+        if (currentView !== 'detail') return;
+        if (e.target.matches && e.target.matches('input, textarea, select')) return;
+        if (e.key === 'ArrowLeft') {
+            navigateCard(-1);
+        } else if (e.key === 'ArrowRight') {
+            navigateCard(1);
+        } else if (e.key === 'Escape') {
+            showView(previousView === 'focused' ? 'focused' : 'grid');
         }
     });
 
-    // Touch swipe for mobile
-    let touchStartX = 0;
-    let touchEndX = 0;
-
-    document.getElementById('detail-view').addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-    });
-
-    document.getElementById('detail-view').addEventListener('touchend', (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        handleSwipe();
-    });
-
-    function handleSwipe() {
-        const swipeThreshold = 50;
-        if (touchEndX < touchStartX - swipeThreshold) {
-            navigateCard(1); // Swipe left = next
+    // Swipe between cards on phones. Ignore mostly-vertical gestures (scrolling)
+    // and drags that start on the deck slider.
+    const detailView = document.getElementById('detail-view');
+    let touchStart = null;
+    detailView.addEventListener('touchstart', (e) => {
+        if (e.target.closest('input[type="range"]')) {
+            touchStart = null;
+            return;
         }
-        if (touchEndX > touchStartX + swipeThreshold) {
-            navigateCard(-1); // Swipe right = previous
-        }
+        const t = e.changedTouches[0];
+        touchStart = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    detailView.addEventListener('touchend', (e) => {
+        if (!touchStart) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - touchStart.x;
+        const dy = t.clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        navigateCard(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    if (mobileGridQuery.addEventListener) {
+        mobileGridQuery.addEventListener('change', applyGridLayout);
+    } else if (mobileGridQuery.addListener) {
+        mobileGridQuery.addListener(applyGridLayout);
     }
 }
 
 function updateGridDeckImages(deckIndex) {
     const deckTypes = ['ra', 'rws', 'thoth'];
-    const selectedDeck = deckTypes[deckIndex];
+    const selectedDeck = deckTypes[deckIndex] || 'ra';
 
-    document.querySelectorAll('.card-cell img').forEach(img => {
-        const cell = img.closest('.card-cell');
-        const archetype = cell.dataset.archetype;
-        if (archetype && tarotData[archetype]) {
-            img.src = tarotData[archetype].images[selectedDeck];
-        }
+    document.querySelectorAll('#grid-view .card-cell[data-archetype] img').forEach(img => {
+        const archetype = img.closest('.card-cell').dataset.archetype;
+        if (imagePaths[archetype]) img.src = imagePaths[archetype][selectedDeck];
     });
 
-    // Also update Fool image
     document.querySelectorAll('.card-small img').forEach(img => {
-        if (tarotData[22]) {
-            img.src = tarotData[22].images[selectedDeck];
-        }
+        img.src = imagePaths[22][selectedDeck];
     });
 }
 
 function showView(viewName) {
-    document.querySelectorAll('.view').forEach(view => {
-        view.classList.remove('active');
-    });
+    document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
     document.getElementById(`${viewName}-view`).classList.add('active');
+    if (currentView === 'grid' && viewName !== 'grid') gridScrollY = window.scrollY;
     currentView = viewName;
+    // Start each card or group view at the top; return to the same spot on the grid
+    window.scrollTo(0, viewName === 'grid' ? gridScrollY : 0);
 }
+
 
 function showFocusedView(type, value) {
     previousView = 'grid';
@@ -619,199 +542,163 @@ function addFocusedCard(num, card, container) {
     const cardDiv = document.createElement('div');
     cardDiv.className = `card-cell cycle-${card.cycle}`;
     cardDiv.dataset.archetype = num;
+    cardDiv.dataset.cycle = card.cycle;
+    cardDiv.setAttribute('tabindex', '0');
+    cardDiv.setAttribute('role', 'button');
     cardDiv.innerHTML = `
-        <img src="${card.images.ra}" alt="${card.name}">
-        <span class="card-name">${card.name}</span>
+        <img src="${card.images.ra}" alt="${escapeHTML(card.name)}">
+        <span class="card-name">${escapeHTML(card.name)}</span>
     `;
-    cardDiv.addEventListener('click', (e) => {
-        e.stopPropagation();
-        showCardDetail(parseInt(num));
+    const open = () => {
+        previousView = 'focused';
+        showCardDetail(parseInt(num, 10), 'focused');
+    };
+    cardDiv.addEventListener('click', open);
+    cardDiv.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+        }
     });
     container.appendChild(cardDiv);
 }
 
-function showCardDetail(archetypeNum) {
-    previousView = currentView;
+function paragraph(text) {
+    return `<p>${escapeHTML(text)}</p>`;
+}
+
+function listHTML(items) {
+    return '<ul>' + items.map(item => `<li>${escapeHTML(item)}</li>`).join('') + '</ul>';
+}
+
+function placeholder(text) {
+    return `<p class="placeholder"><em>${escapeHTML(text)}</em></p>`;
+}
+
+function renderRaQuotes(card) {
+    let html = '';
+    if (card.raNote) {
+        html += `<p class="ra-note">${escapeHTML(card.raNote)}</p>`;
+    }
+    const quotes = Array.isArray(card.raQuotes) ? card.raQuotes : [];
+    html += quotes.map(quote => {
+        if (typeof quote === 'string') {
+            return `<blockquote class="ra-quote"><p>“${escapeHTML(quote)}”</p></blockquote>`;
+        }
+        const cite = quote.session ? `<cite>Session ${escapeHTML(quote.session)}</cite>` : '';
+        return `<blockquote class="ra-quote"><p>“${escapeHTML(quote.text)}”</p>${cite}</blockquote>`;
+    }).join('');
+    return html || placeholder('Ra quotes will be added from the Law of One material.');
+}
+
+function renderPolarized(card) {
+    // Current data uses polarizedExpressions {note, rightHandPath, leftHandPath};
+    // older data used polarized {positive, negative}.
+    const pe = card.polarizedExpressions || {};
+    const legacy = card.polarized || {};
+    const right = pe.rightHandPath || legacy.positive;
+    const left = pe.leftHandPath || legacy.negative;
+    let html = '';
+    if (pe.note) html += paragraph(pe.note);
+    if (right) {
+        html += `<h4 class="polarity-sto">Right-Hand Path (Service to Others)</h4>${paragraph(right)}`;
+    }
+    if (left) {
+        html += `<h4 class="polarity-sts">Left-Hand Path (Service to Self)</h4>${paragraph(left)}`;
+    }
+    return html || placeholder('Polarized expressions will be added.');
+}
+
+function renderLevels(levels) {
+    if (!levels) return placeholder('Levels of expression will be added.');
+    const parts = [
+        ['personal', 'Personal Level', 'level-personal'],
+        ['interpersonal', 'Interpersonal Level', 'level-interpersonal'],
+        ['social', 'Social Level', 'level-social']
+    ];
+    const html = parts
+        .filter(([key]) => levels[key])
+        .map(([key, label, cls]) => `<h4 class="${cls}">${label}</h4>${paragraph(levels[key])}`)
+        .join('');
+    return html || placeholder('Levels of expression will be added.');
+}
+
+function showCardDetail(archetypeNum, fromView) {
+    previousView = fromView || (currentView === 'detail' ? previousView : currentView);
     currentCard = archetypeNum;
     const card = tarotData[archetypeNum];
+    if (!card) return;
 
     document.getElementById('detail-title').textContent = card.raName;
 
-    // Framework
-    let frameworkHTML = `<p>${card.framework || 'Detailed description will be added.'}</p>`;
+    let frameworkHTML = card.framework ? paragraph(card.framework) : placeholder('Detailed description will be added.');
     if (card.character) {
-        frameworkHTML += `<h4 style="margin-top: 20px; color: var(--neon-cyan);">Character: ${card.character.split(' - ')[0]}</h4>`;
-        frameworkHTML += `<p>${card.character.split(' - ').slice(1).join(' - ')}</p>`;
+        frameworkHTML += `<h4 class="character-heading">Character</h4>${paragraph(card.character)}`;
     }
     document.getElementById('archetypal-framework').innerHTML = frameworkHTML;
 
-    // Ra quotes
-    const quotesDiv = document.getElementById('ra-quotes');
-    if (card.raQuotes && card.raQuotes.length > 0) {
-        quotesDiv.innerHTML = card.raQuotes.map(quote => `<p>"${quote}"</p>`).join('');
-    } else {
-        quotesDiv.innerHTML = '<p><em>Ra quotes will be added from the Law of One material.</em></p>';
-    }
+    document.getElementById('ra-quotes').innerHTML = renderRaQuotes(card);
 
-    // Symbolic elements
-    const symbolsDiv = document.getElementById('symbolic-elements');
-    if (card.symbols && card.symbols.length > 0) {
-        symbolsDiv.innerHTML = '<ul style="list-style-position: inside; padding-left: 0;">' +
-            card.symbols.map(sym => `<li style="margin-bottom: 12px;">${sym}</li>`).join('') +
-            '</ul>';
-    } else {
-        symbolsDiv.innerHTML = '<p><em>Symbolic elements will be extracted from "The Tarot According to Ra".</em></p>';
-    }
+    document.getElementById('symbolic-elements').innerHTML =
+        card.symbols && card.symbols.length ? listHTML(card.symbols)
+            : placeholder('Symbolic elements will be extracted from "The Tarot According to Ra".');
 
-    // Levels of Expression
-    const levelsDiv = document.getElementById('levels-of-expression');
-    if (card.levels && (card.levels.personal || card.levels.interpersonal || card.levels.social)) {
-        let levelsHTML = '';
-        if (card.levels.personal) {
-            levelsHTML += `<h4 style="color: var(--neon-pink); margin-top: 15px;">Personal Level</h4><p>${card.levels.personal}</p>`;
-        }
-        if (card.levels.interpersonal) {
-            levelsHTML += `<h4 style="color: var(--neon-cyan); margin-top: 15px;">Interpersonal Level</h4><p>${card.levels.interpersonal}</p>`;
-        }
-        if (card.levels.social) {
-            levelsHTML += `<h4 style="color: var(--chakra-yellow); margin-top: 15px;">Social Level</h4><p>${card.levels.social}</p>`;
-        }
-        levelsDiv.innerHTML = levelsHTML;
-    } else {
-        levelsDiv.innerHTML = '<p><em>Levels of expression will be added.</em></p>';
-    }
+    document.getElementById('levels-of-expression').innerHTML = renderLevels(card.levels);
 
-    // Polarized Expressions
-    const polarizedDiv = document.getElementById('polarized-expressions');
-    if (card.polarized && (card.polarized.positive || card.polarized.negative)) {
-        let polarizedHTML = '';
-        if (card.polarized.positive) {
-            polarizedHTML += `<h4 style="color: var(--chakra-green); margin-top: 15px;">Service to Others (STO / Right-Hand Path)</h4><p>${card.polarized.positive}</p>`;
-        }
-        if (card.polarized.negative) {
-            polarizedHTML += `<h4 style="color: var(--chakra-red); margin-top: 15px;">Service to Self (STS / Left-Hand Path)</h4><p>${card.polarized.negative}</p>`;
-        }
-        polarizedDiv.innerHTML = polarizedHTML;
-    } else {
-        polarizedDiv.innerHTML = '<p><em>Polarized expressions will be added.</em></p>';
-    }
+    document.getElementById('polarized-expressions').innerHTML = renderPolarized(card);
 
-    // Distortions
-    const distortionsDiv = document.getElementById('distortions-section');
-    if (card.distortions && card.distortions.length > 0) {
-        distortionsDiv.innerHTML = '<ul style="list-style-position: inside; padding-left: 0;">' +
-            card.distortions.map(dist => `<li style="margin-bottom: 12px;">${dist}</li>`).join('') +
-            '</ul>';
-    } else {
-        distortionsDiv.innerHTML = '<p><em>Distortions will be added.</em></p>';
-    }
+    document.getElementById('distortions-section').innerHTML =
+        card.distortions && card.distortions.length ? listHTML(card.distortions) : placeholder('Distortions will be added.');
 
-    // Jungian Analysis
-    const jungianDiv = document.getElementById('jungian-section');
-    if (card.jungian) {
-        jungianDiv.innerHTML = `<p>${card.jungian}</p>`;
-    } else {
-        jungianDiv.innerHTML = '<p><em>Jungian analysis will be added.</em></p>';
-    }
+    document.getElementById('jungian-section').innerHTML =
+        card.jungian ? paragraph(card.jungian) : placeholder('Jungian analysis will be added.');
 
-    // Lacanian Psychoanalysis
-    const lacanianDiv = document.getElementById('lacanian-section');
-    if (card.lacanian) {
-        lacanianDiv.innerHTML = `<p>${card.lacanian}</p>`;
-    } else {
-        lacanianDiv.innerHTML = '<p><em>Lacanian psychoanalysis will be added.</em></p>';
+    document.getElementById('lacanian-section').innerHTML =
+        card.lacanian ? paragraph(card.lacanian) : placeholder('Lacanian psychoanalysis will be added.');
+
+    const sourcesDiv = document.getElementById('sources-section');
+    if (sourcesDiv) {
+        sourcesDiv.innerHTML = card.sources && card.sources.length ? listHTML(card.sources) : placeholder('Sources will be added.');
     }
 
     updateCardImage();
-    updateNavigationButtons();
     showView('detail');
 }
 
 function updateCardImage() {
     const card = tarotData[currentCard];
+    if (!card) return;
     const deckTypes = ['ra', 'rws', 'thoth'];
-    const selectedDeck = deckTypes[currentDeck];
-
-    document.getElementById('detail-card-image').src = card.images[selectedDeck];
-    document.getElementById('detail-card-image').alt = card.name;
+    const img = document.getElementById('detail-card-image');
+    img.src = card.images[deckTypes[currentDeck]];
+    img.alt = card.name;
 }
 
 function navigateCard(direction) {
     let newCard = currentCard + direction;
-
-    // Wrap around (excluding Fool for now in sequence)
+    // Wrap around; the Fool (22) sits between the World and the Magician
     if (newCard < 1) newCard = 22;
     if (newCard > 22) newCard = 1;
-
-    showCardDetail(newCard);
+    showCardDetail(newCard, previousView);
 }
 
-function updateNavigationButtons() {
-    // All cards can navigate, wrapping around
-    document.getElementById('prev-card').disabled = false;
-    document.getElementById('next-card').disabled = false;
+function openCardFromURL() {
+    const n = parseInt(new URLSearchParams(window.location.search).get('card'), 10);
+    if (n >= 1 && n <= 22) showCardDetail(n, 'grid');
 }
 
-// Text fitting function - shrinks text to fit container
-function fitTextToContainer(container, minFontSize = 10) {
-    if (!container) return;
-
-    const maxFontSize = parseFloat(window.getComputedStyle(container).fontSize);
-    let fontSize = maxFontSize;
-
-    // Reset to max size first
-    container.style.fontSize = fontSize + 'px';
-
-    // Shrink until it fits or hits minimum
-    while (container.scrollHeight > container.clientHeight && fontSize > minFontSize) {
-        fontSize -= 0.5;
-        container.style.fontSize = fontSize + 'px';
+// Start-up: build the right grid layout straight away (no flash of the desktop grid on phones),
+// then fill in the long descriptions when the JSON arrives.
+mergeCardData(null);
+captureDesktopGrid();
+initializeTheme();
+initializeEventListeners();
+applyGridLayout();
+makeGridFocusable();
+loadEnhancedData().then(() => {
+    if (currentView === 'detail' && currentCard) {
+        showCardDetail(currentCard, previousView);
+    } else {
+        openCardFromURL();
     }
-
-    // Also check width overflow
-    while (container.scrollWidth > container.clientWidth && fontSize > minFontSize) {
-        fontSize -= 0.5;
-        container.style.fontSize = fontSize + 'px';
-    }
-}
-
-// Fit all description containers
-function fitAllDescriptions() {
-    const containers = [
-        '#archetypal-framework',
-        '#ra-quotes',
-        '#symbolic-elements',
-        '#levels-of-expression',
-        '#polarized-expressions',
-        '#distortions-section',
-        '#jungian-section',
-        '#lacanian-section',
-        '.cycle-description',
-        '.position-description'
-    ];
-
-    containers.forEach(selector => {
-        document.querySelectorAll(selector).forEach(el => {
-            fitTextToContainer(el, 11);
-        });
-    });
-}
-
-// Call fit on window resize and after content loads
-window.addEventListener('resize', () => {
-    setTimeout(fitAllDescriptions, 100);
 });
-
-// Override showCardDetail to fit text after loading
-const originalShowCardDetail = showCardDetail;
-showCardDetail = function(archetypeNum) {
-    originalShowCardDetail(archetypeNum);
-    setTimeout(fitAllDescriptions, 50);
-};
-
-// Override showFocusedView to fit text after loading
-const originalShowFocusedView = showFocusedView;
-showFocusedView = function(type, value) {
-    originalShowFocusedView(type, value);
-    setTimeout(fitAllDescriptions, 50);
-};
