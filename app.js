@@ -438,9 +438,9 @@ function stateFromURL() {
     const card = parseInt(params.get('card'), 10);
     if (card >= 1 && card <= 22) return { view: 'detail', card, from: 'grid' };
     const cycle = params.get('cycle');
-    if (['mind', 'body', 'spirit'].includes(cycle)) return { view: 'focused', type: 'cycle', value: cycle };
+    if (CYCLES.includes(cycle)) return { view: 'focused', type: 'cycle', value: cycle };
     const position = params.get('position');
-    if (position && document.querySelector(`.column-header[data-position="${CSS.escape(position)}"]`)) {
+    if (POSITIONS.some(p => p.key === position)) {
         return { view: 'focused', type: 'position', value: position };
     }
     return { view: 'grid' };
