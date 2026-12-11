@@ -1605,3 +1605,34 @@ input[type="range"]::-moz-range-thumb {
         text-wrap: balance;
     }
 }
+
+/* Deck labels: each one lines up with its stop on the slider */
+.deck-labels > span {
+    flex: 1 1 0;
+    text-align: center;
+}
+
+.deck-labels > span:first-child {
+    text-align: left;
+}
+
+.deck-labels > span:last-child {
+    text-align: right;
+}
+
+/* Grid deck slider: labels sit right under the slider, not far below it */
+.grid-deck-selector .deck-labels {
+    margin: 0;
+}
+
+/* Card names line up along the bottom of each row, even when the pictures differ in height */
+.card-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card-cell .card-name {
+    margin-top: auto;
+    width: 100%;
+}
