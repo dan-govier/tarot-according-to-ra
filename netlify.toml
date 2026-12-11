@@ -1,0 +1,5 @@
+# Netlify builds only the live site from main. Previews of pull requests
+# and other branches are skipped (they come from GitHub Pages instead).
+# An ignore command that exits 0 skips the build.
+[build]
+  ignore = '[ "$CONTEXT" = "deploy-preview" ] || [ "$CONTEXT" = "branch-deploy" ]'
