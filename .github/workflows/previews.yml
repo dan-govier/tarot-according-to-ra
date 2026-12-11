@@ -1,0 +1,35 @@
+# When a pull request opens, updates or closes, rebuild the GitHub Pages
+# site (pages.yml, run from main) so its preview appears, updates or goes away.
+# Nothing from the pull request runs here.
+name: Pull request preview
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  actions: write
+  pull-requests: write
+
+jobs:
+  rebuild:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild the Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run pages.yml --repo "$REPO" --ref main
+
+      - name: Post the preview link on a new pull request
+        if: github.event.action == 'opened'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUM: ${{ github.event.pull_request.number }}
+          OWNER: ${{ github.repository_owner }}
+          NAME: ${{ github.event.repository.name }}
+        run: |
+          gh api "repos/$REPO/issues/$NUM/comments" \
+            -f body="Preview on GitHub Pages, ready in a minute or two: https://$OWNER.github.io/$NAME/preview/pr-$NUM/ (it updates with each push and is removed when the pull request closes)."

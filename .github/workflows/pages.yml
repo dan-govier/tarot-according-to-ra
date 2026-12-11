@@ -1,20 +1,19 @@
 # Publishes the site to GitHub Pages: main at the root, and each open pull
 # request from this repository under /preview/pr-<number>/.
 # Needs Settings > Pages > Source set to "GitHub Actions".
+# Pull request events start this through previews.yml, so the deploy
+# always runs from main.
 name: GitHub Pages site and previews
 
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [opened, reopened, synchronize, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
   pages: write
   id-token: write
-  pull-requests: write
 
 concurrency:
   group: pages
@@ -63,17 +62,3 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Post the preview link on a new pull request
-        if: >-
-          github.event_name == 'pull_request_target' &&
-          github.event.action == 'opened' &&
-          github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          NUM: ${{ github.event.pull_request.number }}
-          SITE: ${{ steps.deployment.outputs.page_url }}
-        run: |
-          gh api "repos/$REPO/issues/$NUM/comments" \
-            -f body="Preview on GitHub Pages: ${SITE}preview/pr-$NUM/ (it updates with each push and is removed when the pull request closes)."
