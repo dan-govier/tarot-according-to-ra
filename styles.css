@@ -1636,3 +1636,11 @@ input[type="range"]::-moz-range-thumb {
     margin-top: auto;
     width: 100%;
 }
+
+/* Long position names break with a hyphen instead of running out of their box */
+.column-header {
+    letter-spacing: 0.5px;
+    padding-left: 4px;
+    padding-right: 4px;
+    hyphens: manual;
+}
