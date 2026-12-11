@@ -1,10 +1,10 @@
 # When a pull request opens, updates or closes, rebuild the GitHub Pages
 # site (pages.yml, run from main) so its preview appears, updates or goes away.
-# Nothing from the pull request runs here.
+# Only pull requests from branches of this repository get a preview.
 name: Pull request preview
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, closed]
 
 permissions:

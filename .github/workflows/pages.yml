@@ -2,7 +2,7 @@
 # request from this repository under /preview/pr-<number>/.
 # Needs Settings > Pages > Source set to "GitHub Actions".
 # Pull request events start this through previews.yml, so the deploy
-# always runs from main.
+# always runs from main's copy of this file.
 name: GitHub Pages site and previews
 
 on:
