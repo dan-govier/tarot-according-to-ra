@@ -1644,3 +1644,10 @@ input[type="range"]::-moz-range-thumb {
     padding-right: 4px;
     hyphens: manual;
 }
+
+@media (max-width: 500px), (max-width: 768px) and (orientation: portrait) {
+    .card-cell.mobile-card .card-name {
+        margin-top: auto;
+        padding-top: 2px;
+    }
+}
