@@ -1,0 +1,79 @@
+# Publishes the site to GitHub Pages: main at the root, and each open pull
+# request from this repository under /preview/pr-<number>/.
+# Needs Settings > Pages > Source set to "GitHub Actions".
+name: GitHub Pages site and previews
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      # Pull request files are only copied, never run, and pull requests
+      # from forks are left out.
+      - name: Build the site with previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          git -C main archive HEAD | tar -x -C _site
+          rm -rf _site/.github
+          gh api "repos/$REPO/pulls?state=open&per_page=100" \
+            --jq ".[] | select(.head.repo.full_name == \"$REPO\") | \"\(.number) \(.head.sha)\"" > prs.txt
+          while read -r num sha; do
+            [ -n "$num" ] || continue
+            git -C main fetch --quiet --depth 1 origin "$sha"
+            mkdir -p "_site/preview/pr-$num"
+            git -C main archive "$sha" | tar -x -C "_site/preview/pr-$num"
+            rm -rf "_site/preview/pr-$num/.github"
+            echo "Preview for pull request $num at $sha"
+          done < prs.txt
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Post the preview link on a new pull request
+        if: >-
+          github.event_name == 'pull_request_target' &&
+          github.event.action == 'opened' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUM: ${{ github.event.pull_request.number }}
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          gh api "repos/$REPO/issues/$NUM/comments" \
+            -f body="Preview on GitHub Pages: ${SITE}preview/pr-$NUM/ (it updates with each push and is removed when the pull request closes)."
