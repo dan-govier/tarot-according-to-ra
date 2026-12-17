@@ -294,7 +294,7 @@ function makeGridFocusable() {
 }
 
 function initializeTheme() {
-    // Default to dark mode for synthwave theme
+    // Default to dark mode for the night theme; the toggle switches to day (parchment)
     const savedTheme = localStorage.getItem('theme') || 'dark';
     if (savedTheme === 'light') {
         document.body.classList.add('light-mode');
