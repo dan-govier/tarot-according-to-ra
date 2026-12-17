@@ -6,7 +6,7 @@
     <title>Archetypal Flow - The Process of Becoming</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Federo&family=Poiret+One&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -15,52 +15,126 @@
         }
 
         body {
-            font-family: 'Rajdhani', sans-serif;
-            background: linear-gradient(180deg, #0a0a1a 0%, #1a0a2e 50%, #0a0a1a 100%);
+            font-family: var(--font-body);
+            background: var(--bg-primary);
             min-height: 100vh;
-            color: #e8e8ff;
+            color: var(--text-primary);
             padding: 20px;
             overflow-x: hidden;
         }
 
-        /* Star field background */
+        /* Thoth-inspired ground: night by default, parchment by day (follows the main page's toggle) */
+        :root {
+            --gold: #cfa64e;
+            --gold-bright: #ecd08a;
+            --gold-line: rgba(207, 166, 78, 0.45);
+            --gold-faint: rgba(207, 166, 78, 0.13);
+            --vermilion: #d9532f;
+            --amber: #dcae3c;
+            --indigo: #4a4fb0;
+            --mind: #d9543c;
+            --body: #3fa673;
+            --spirit: #9b6ad0;
+            --bg-primary: #0a0908;
+            --bg-elevated: #1b1916;
+            --panel: rgba(12, 11, 10, 0.94);
+            --panel-solid: #12110f;
+            --text-primary: #efe7d4;
+            --text-secondary: #c8beaa;
+            --border-color: rgba(207, 166, 78, 0.35);
+            --font-display: 'Federo', 'Josefin Sans', sans-serif;
+            --font-label: 'Josefin Sans', sans-serif;
+            --font-body: 'EB Garamond', Georgia, serif;
+        }
+
+        body.light-mode {
+            --gold: #8a6420;
+            --gold-bright: #6b4c12;
+            --gold-line: rgba(138, 101, 34, 0.4);
+            --gold-faint: rgba(138, 101, 34, 0.1);
+            --vermilion: #b8401f;
+            --amber: #9c7612;
+            --indigo: #383d93;
+            --mind: #b23a24;
+            --body: #24774f;
+            --spirit: #6c3fa3;
+            --bg-primary: #ebe2cb;
+            --bg-elevated: #efe4c8;
+            --panel: rgba(247, 241, 227, 0.95);
+            --panel-solid: #fbf7ee;
+            --text-primary: #141210;
+            --text-secondary: #3a342c;
+            --border-color: rgba(20, 18, 16, 0.35);
+        }
+
         body::before {
             content: '';
             position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-image:
-                radial-gradient(1px 1px at 20px 30px, white, transparent),
-                radial-gradient(1px 1px at 40px 70px, rgba(255,255,255,0.8), transparent),
-                radial-gradient(1px 1px at 90px 40px, white, transparent),
-                radial-gradient(1px 1px at 130px 80px, rgba(255,255,255,0.6), transparent),
-                radial-gradient(1px 1px at 200px 50px, white, transparent);
-            background-size: 250px 150px;
-            animation: twinkle 8s ease-in-out infinite;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 50% -4%, var(--gold-faint) 0%, transparent 70%),
+                repeating-conic-gradient(from 180deg at 50% -8%, var(--gold-faint) 0deg 2.5deg, transparent 2.5deg 5deg);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.12) 100%);
+            mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.12) 100%);
             z-index: -1;
             pointer-events: none;
         }
 
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.5; }
-            50% { opacity: 0.8; }
+        .flow-backdrop {
+            opacity: 0.12;
         }
 
+        body.light-mode .flow-backdrop {
+            stroke: #8a6522;
+            opacity: 0.18;
+        }
+
+        body.light-mode .node-label {
+            fill: #221c26;
+        }
+
+        body.light-mode .node-number {
+            fill: #5a4e44;
+        }
+
+
         h1 {
-            font-family: 'Orbitron', sans-serif;
+            font-family: 'Poiret One', var(--font-display);
+            font-weight: 400;
             text-align: center;
-            color: #00ffff;
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
-            letter-spacing: 3px;
+            color: var(--gold-bright);
+            font-size: 2.1rem;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            letter-spacing: 7px;
+            -webkit-text-stroke: 0.5px currentColor;
+            position: relative;
+        }
+
+        body:not(.light-mode) h1 {
+            background: linear-gradient(180deg, #f6e1a4 0%, #d9b45f 42%, #8f6f2f 52%, #e6c675 70%, #f6e1a4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 0.5px #d9b45f;
+        }
+
+        /* A short band of the seven colours under the title, set between gold rules */
+        h1::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 210px;
+            height: 3px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #c8372d 0 14.29%, #d8742c 14.29% 28.57%, #dcae3c 28.57% 42.86%, #2f9466 42.86% 57.14%, #2c78ae 57.14% 71.43%, #4a4fb0 71.43% 85.71%, #8c56c2 85.71% 100%);
+            box-shadow: 0 -3px 0 -1px var(--gold-line), 0 3px 0 -1px var(--gold-line);
         }
 
         .subtitle {
             text-align: center;
-            color: #a8a8cc;
+            color: var(--text-secondary);
             margin-bottom: 20px;
             font-size: 1.1rem;
         }
@@ -79,27 +153,27 @@
         }
 
         .control-btn {
-            background: rgba(0, 255, 255, 0.1);
-            border: 1px solid #00ffff;
-            color: #00ffff;
+            background: color-mix(in srgb, var(--gold) 10%, transparent);
+            border: 1px solid var(--gold);
+            color: var(--gold);
             padding: 10px 25px;
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 0.85rem;
             cursor: pointer;
-            border-radius: 6px;
+            border-radius: 0;
             transition: all 0.3s ease;
             text-transform: uppercase;
             letter-spacing: 2px;
         }
 
         .control-btn:hover {
-            background: rgba(0, 255, 255, 0.2);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+            background: color-mix(in srgb, var(--gold) 20%, transparent);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--gold) 40%, transparent);
         }
 
         .control-btn.active {
-            background: rgba(0, 255, 255, 0.3);
-            box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+            background: color-mix(in srgb, var(--gold) 30%, transparent);
+            box-shadow: 0 0 25px color-mix(in srgb, var(--gold) 50%, transparent);
         }
 
         .control-btn:disabled {
@@ -109,16 +183,16 @@
         }
 
         .control-btn.playing {
-            background: rgba(255, 51, 102, 0.2);
-            border-color: #ff3366;
-            color: #ff3366;
+            background: color-mix(in srgb, var(--mind) 20%, transparent);
+            border-color: var(--mind);
+            color: var(--mind);
         }
 
         .svg-container {
             width: 100%;
-            background: rgba(20, 20, 40, 0.5);
-            border: 1px solid #2a2a4a;
-            border-radius: 12px;
+            background: var(--panel);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
             padding: 20px;
             margin-bottom: 20px;
             position: relative;
@@ -182,17 +256,17 @@
         }
 
         .node-label {
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 10px;
-            fill: #e8e8ff;
+            fill: var(--text-primary);
             text-anchor: middle;
             pointer-events: none;
         }
 
         .node-number {
-            font-family: 'Rajdhani', sans-serif;
+            font-family: var(--font-body);
             font-size: 8px;
-            fill: #a8a8cc;
+            fill: var(--text-secondary);
             text-anchor: middle;
             pointer-events: none;
         }
@@ -223,7 +297,7 @@
         }
 
         .reaching-symbol {
-            fill: #ff00ff;
+            fill: var(--vermilion);
         }
 
         /* Potentiating - water drops falling */
@@ -234,7 +308,7 @@
         }
 
         .water-drop {
-            fill: #cc33ff;
+            fill: var(--spirit);
         }
 
         /* Catalyst acting - lightning/sparks */
@@ -244,7 +318,7 @@
         }
 
         .spark {
-            fill: #ffcc00;
+            fill: var(--amber);
         }
 
         /* Recording - crystals forming */
@@ -255,7 +329,7 @@
 
         .crystal {
             fill: none;
-            stroke: #33ff66;
+            stroke: var(--body);
             stroke-width: 1.5;
         }
 
@@ -272,7 +346,7 @@
         }
 
         .stream-particle {
-            fill: #00ffff;
+            fill: var(--gold);
             opacity: 0;
         }
 
@@ -284,7 +358,7 @@
 
         .fork-symbol {
             fill: none;
-            stroke: #ff3366;
+            stroke: var(--mind);
             stroke-width: 2;
         }
 
@@ -295,7 +369,7 @@
         }
 
         .rising-symbol {
-            fill: #6633ff;
+            fill: var(--indigo);
         }
 
         /* The Veil */
@@ -318,31 +392,31 @@
         }
 
         .veil-label {
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 10px;
-            fill: #cc33ff;
+            fill: var(--spirit);
             text-anchor: middle;
             letter-spacing: 2px;
         }
 
         /* Info panel */
         .info-panel {
-            background: rgba(20, 20, 40, 0.9);
-            border: 1px solid #2a2a4a;
-            border-radius: 8px;
+            background: var(--panel);
+            border: 1px solid var(--border-color);
+            border-radius: 0;
             padding: 20px;
             min-height: 180px;
             transition: all 0.5s ease;
         }
 
         .info-panel.highlight-panel {
-            border-color: #00ffff;
-            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            border-color: var(--gold);
+            box-shadow: 0 0 30px color-mix(in srgb, var(--gold) 20%, transparent);
         }
 
         .info-panel h2 {
-            font-family: 'Orbitron', sans-serif;
-            color: #00ffff;
+            font-family: var(--font-label);
+            color: var(--gold);
             font-size: 1.2rem;
             margin-bottom: 15px;
             text-transform: uppercase;
@@ -350,14 +424,14 @@
         }
 
         .info-panel .relationship {
-            color: #ff00ff;
+            color: var(--vermilion);
             font-size: 0.95rem;
             margin-bottom: 10px;
             font-style: italic;
         }
 
         .info-panel p {
-            color: #a8a8cc;
+            color: var(--text-secondary);
             line-height: 1.7;
             margin-bottom: 15px;
             font-size: 0.95rem;
@@ -373,8 +447,8 @@
         .card-mini {
             text-align: center;
             padding: 10px;
-            background: rgba(40, 40, 80, 0.5);
-            border-radius: 6px;
+            background: var(--bg-elevated);
+            border-radius: 0;
             flex: 1;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -387,20 +461,20 @@
         }
 
         .card-mini .cycle {
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 0.65rem;
             text-transform: uppercase;
             letter-spacing: 1px;
             margin-bottom: 5px;
         }
 
-        .card-mini.mind .cycle { color: #ff3366; }
-        .card-mini.body .cycle { color: #33ff66; }
-        .card-mini.spirit .cycle { color: #cc33ff; }
+        .card-mini.mind .cycle { color: var(--mind); }
+        .card-mini.body .cycle { color: var(--body); }
+        .card-mini.spirit .cycle { color: var(--spirit); }
 
         .card-mini .name {
             font-size: 0.8rem;
-            color: #e8e8ff;
+            color: var(--text-primary);
         }
 
         /* Narration overlay during play */
@@ -409,9 +483,9 @@
             bottom: 15px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(10, 10, 26, 0.97);
-            border: 1px solid #00ffff;
-            border-radius: 8px;
+            background: var(--panel-solid);
+            border: 1px solid var(--gold);
+            border-radius: 0;
             padding: 12px 20px;
             width: 90%;
             max-width: 600px;
@@ -420,7 +494,7 @@
             transition: opacity 0.5s ease;
             pointer-events: none;
             z-index: 10;
-            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px color-mix(in srgb, var(--gold) 30%, transparent);
         }
 
         .narration.visible {
@@ -428,7 +502,7 @@
         }
 
         .narration-text {
-            color: #e8e8ff;
+            color: var(--text-primary);
             font-size: 0.9rem;
             line-height: 1.6;
             word-wrap: break-word;
@@ -436,8 +510,8 @@
         }
 
         .narration-step {
-            color: #00ffff;
-            font-family: 'Orbitron', sans-serif;
+            color: var(--gold);
+            font-family: var(--font-label);
             font-size: 0.7rem;
             margin-top: 8px;
             letter-spacing: 2px;
@@ -450,7 +524,7 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(5, 5, 15, 0.95);
+            background: var(--panel);
             display: none;
             justify-content: center;
             align-items: center;
@@ -463,9 +537,9 @@
         }
 
         .card-modal-content {
-            background: linear-gradient(135deg, #1a1a2e 0%, #12122a 100%);
+            background: var(--panel-solid);
             border: 2px solid;
-            border-radius: 12px;
+            border-radius: 0;
             padding: 30px;
             max-width: 500px;
             width: 100%;
@@ -476,18 +550,18 @@
         }
 
         .card-modal-content.mind {
-            border-color: #ff3366;
-            box-shadow: 0 0 40px rgba(255, 51, 102, 0.3);
+            border-color: var(--mind);
+            box-shadow: 0 0 40px color-mix(in srgb, var(--mind) 30%, transparent);
         }
 
         .card-modal-content.body {
-            border-color: #33ff66;
-            box-shadow: 0 0 40px rgba(51, 255, 102, 0.3);
+            border-color: var(--body);
+            box-shadow: 0 0 40px color-mix(in srgb, var(--body) 30%, transparent);
         }
 
         .card-modal-content.spirit {
-            border-color: #cc33ff;
-            box-shadow: 0 0 40px rgba(204, 51, 255, 0.3);
+            border-color: var(--spirit);
+            box-shadow: 0 0 40px color-mix(in srgb, var(--spirit) 30%, transparent);
         }
 
         .modal-close {
@@ -495,8 +569,8 @@
             top: 15px;
             right: 15px;
             background: transparent;
-            border: 1px solid #a8a8cc;
-            color: #a8a8cc;
+            border: 1px solid var(--text-secondary);
+            color: var(--text-secondary);
             width: 32px;
             height: 32px;
             border-radius: 50%;
@@ -509,33 +583,32 @@
         }
 
         .modal-close:hover {
-            border-color: #e8e8ff;
-            color: #e8e8ff;
+            border-color: var(--text-primary);
+            color: var(--text-primary);
             transform: rotate(90deg);
         }
 
         .modal-cycle {
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 0.75rem;
             text-transform: uppercase;
             letter-spacing: 3px;
             margin-bottom: 8px;
         }
 
-        .modal-cycle.mind { color: #ff3366; }
-        .modal-cycle.body { color: #33ff66; }
-        .modal-cycle.spirit { color: #cc33ff; }
+        .modal-cycle.mind { color: var(--mind); }
+        .modal-cycle.body { color: var(--body); }
+        .modal-cycle.spirit { color: var(--spirit); }
 
         .modal-title {
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 1.5rem;
-            color: #00ffff;
+            color: var(--gold);
             margin-bottom: 8px;
-            text-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
         }
 
         .modal-position {
-            color: #a8a8cc;
+            color: var(--text-secondary);
             font-size: 0.85rem;
             margin-bottom: 20px;
             font-style: italic;
@@ -544,7 +617,7 @@
         .modal-card-image {
             width: 160px;
             height: auto;
-            border-radius: 8px;
+            border-radius: 0;
             border: 2px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
             float: right;
@@ -552,22 +625,22 @@
         }
 
         .modal-card-image.mind {
-            border-color: rgba(255, 51, 102, 0.5);
-            box-shadow: 0 0 20px rgba(255, 51, 102, 0.3);
+            border-color: color-mix(in srgb, var(--mind) 50%, transparent);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--mind) 30%, transparent);
         }
 
         .modal-card-image.body {
-            border-color: rgba(51, 255, 102, 0.5);
-            box-shadow: 0 0 20px rgba(51, 255, 102, 0.3);
+            border-color: color-mix(in srgb, var(--body) 50%, transparent);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--body) 30%, transparent);
         }
 
         .modal-card-image.spirit {
-            border-color: rgba(204, 51, 255, 0.5);
-            box-shadow: 0 0 20px rgba(204, 51, 255, 0.3);
+            border-color: color-mix(in srgb, var(--spirit) 50%, transparent);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--spirit) 30%, transparent);
         }
 
         .modal-description {
-            color: #e8e8ff;
+            color: var(--text-primary);
             line-height: 1.7;
             margin-bottom: 20px;
             font-size: 0.95rem;
@@ -577,36 +650,35 @@
             display: inline-block;
             margin-top: 10px;
             padding: 10px 20px;
-            background: rgba(0, 255, 255, 0.1);
-            border: 1px solid #00ffff;
-            color: #00ffff;
+            background: color-mix(in srgb, var(--gold) 10%, transparent);
+            border: 1px solid var(--gold);
+            color: var(--gold);
             text-decoration: none;
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 0.75rem;
             letter-spacing: 1px;
-            border-radius: 4px;
+            border-radius: 0;
             transition: all 0.3s ease;
         }
 
         .modal-link:hover {
-            background: rgba(0, 255, 255, 0.2);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+            background: color-mix(in srgb, var(--gold) 20%, transparent);
+            box-shadow: 0 0 20px color-mix(in srgb, var(--gold) 40%, transparent);
         }
 
         /* Navigation link */
         .back-link {
             display: inline-block;
             margin-bottom: 15px;
-            color: #00ffff;
+            color: var(--gold);
             text-decoration: none;
-            font-family: 'Orbitron', sans-serif;
+            font-family: var(--font-label);
             font-size: 0.8rem;
             letter-spacing: 1px;
             transition: all 0.3s ease;
         }
 
         .back-link:hover {
-            text-shadow: 0 0 10px #00ffff;
         }
 
         /* Legend */
@@ -617,8 +689,8 @@
             justify-content: center;
             margin-top: 20px;
             padding: 15px;
-            background: rgba(20, 20, 40, 0.5);
-            border-radius: 8px;
+            background: var(--panel);
+            border-radius: 0;
         }
 
         .legend-item {
@@ -626,7 +698,7 @@
             align-items: center;
             gap: 6px;
             font-size: 0.75rem;
-            color: #a8a8cc;
+            color: var(--text-secondary);
         }
 
         .legend-symbol {
@@ -679,6 +751,7 @@
     </style>
 </head>
 <body>
+    <script>if (localStorage.getItem('theme') === 'light') document.body.classList.add('light-mode');</script>
     <div class="container">
         <a href="index.html" class="back-link">← Back to Grid</a>
 
@@ -698,63 +771,63 @@
                 <defs>
                     <!-- Gradients for nodes -->
                     <radialGradient id="matrixGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#ff5588" />
-                        <stop offset="100%" stop-color="#cc2255" />
+                        <stop offset="0%" stop-color="#e66a55" />
+                        <stop offset="100%" stop-color="#a82a22" />
                     </radialGradient>
                     <radialGradient id="potentiatorGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#dd55ff" />
-                        <stop offset="100%" stop-color="#9933cc" />
+                        <stop offset="0%" stop-color="#eb9a55" />
+                        <stop offset="100%" stop-color="#b0561c" />
                     </radialGradient>
                     <radialGradient id="catalystGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#ffdd33" />
-                        <stop offset="100%" stop-color="#ccaa00" />
+                        <stop offset="0%" stop-color="#f0cd6a" />
+                        <stop offset="100%" stop-color="#a8832a" />
                     </radialGradient>
                     <radialGradient id="experienceGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#55ff88" />
-                        <stop offset="100%" stop-color="#33cc55" />
+                        <stop offset="0%" stop-color="#6cc596" />
+                        <stop offset="100%" stop-color="#237a4f" />
                     </radialGradient>
                     <radialGradient id="significatorGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#55ffff" />
-                        <stop offset="100%" stop-color="#33cccc" />
+                        <stop offset="0%" stop-color="#6aa8dc" />
+                        <stop offset="100%" stop-color="#22608f" />
                     </radialGradient>
                     <radialGradient id="transformationGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#ff5577" />
-                        <stop offset="100%" stop-color="#cc3355" />
+                        <stop offset="0%" stop-color="#8a8fe0" />
+                        <stop offset="100%" stop-color="#363b8f" />
                     </radialGradient>
                     <radialGradient id="greatwayGrad" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#8855ff" />
-                        <stop offset="100%" stop-color="#5533cc" />
+                        <stop offset="0%" stop-color="#b78ce3" />
+                        <stop offset="100%" stop-color="#62379e" />
                     </radialGradient>
 
                     <!-- Flow line gradients -->
                     <linearGradient id="reachingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#ff3366" />
-                        <stop offset="100%" stop-color="#ff00ff" />
+                        <stop offset="0%" stop-color="#d9543c" />
+                        <stop offset="100%" stop-color="#e07a3c" />
                     </linearGradient>
                     <linearGradient id="potentiatingGrad" x1="0%" y1="0%" x2="50%" y2="100%">
-                        <stop offset="0%" stop-color="#cc33ff" />
-                        <stop offset="100%" stop-color="#9933cc" />
+                        <stop offset="0%" stop-color="#9b6ad0" />
+                        <stop offset="100%" stop-color="#6d43a3" />
                     </linearGradient>
                     <linearGradient id="actingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#ffcc00" />
-                        <stop offset="100%" stop-color="#ff9900" />
+                        <stop offset="0%" stop-color="#dcae3c" />
+                        <stop offset="100%" stop-color="#c8602a" />
                     </linearGradient>
                     <linearGradient id="recordingGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#33ff66" />
-                        <stop offset="100%" stop-color="#00cc44" />
+                        <stop offset="0%" stop-color="#3fa673" />
+                        <stop offset="100%" stop-color="#237a4f" />
                     </linearGradient>
                     <linearGradient id="accumulatingGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="rgba(0,255,255,0.3)" />
-                        <stop offset="100%" stop-color="rgba(0,255,255,0.1)" />
+                        <stop offset="0%" stop-color="rgba(214,178,94,0.4)" />
+                        <stop offset="100%" stop-color="rgba(214,178,94,0.12)" />
                     </linearGradient>
                     <linearGradient id="crossroadsGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="#00ffff" />
-                        <stop offset="50%" stop-color="#ff3366" />
-                        <stop offset="100%" stop-color="#ff3366" />
+                        <stop offset="0%" stop-color="#d6b25e" />
+                        <stop offset="50%" stop-color="#d9543c" />
+                        <stop offset="100%" stop-color="#d9543c" />
                     </linearGradient>
                     <linearGradient id="emergingGrad" x1="0%" y1="100%" x2="0%" y2="0%">
-                        <stop offset="0%" stop-color="#ff3366" />
-                        <stop offset="100%" stop-color="#6633ff" />
+                        <stop offset="0%" stop-color="#d9543c" />
+                        <stop offset="100%" stop-color="#6f5bc8" />
                     </linearGradient>
 
                     <!-- Glow filter -->
@@ -778,11 +851,11 @@
 
                     <!-- Veil gradient -->
                     <linearGradient id="veilGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#cc33ff" stop-opacity="0" />
-                        <stop offset="30%" stop-color="#cc33ff" stop-opacity="0.5" />
-                        <stop offset="50%" stop-color="#ff33ff" stop-opacity="0.6" />
-                        <stop offset="70%" stop-color="#cc33ff" stop-opacity="0.5" />
-                        <stop offset="100%" stop-color="#cc33ff" stop-opacity="0" />
+                        <stop offset="0%" stop-color="#9b6ad0" stop-opacity="0" />
+                        <stop offset="30%" stop-color="#9b6ad0" stop-opacity="0.5" />
+                        <stop offset="50%" stop-color="#e3b85e" stop-opacity="0.6" />
+                        <stop offset="70%" stop-color="#9b6ad0" stop-opacity="0.5" />
+                        <stop offset="100%" stop-color="#9b6ad0" stop-opacity="0" />
                     </linearGradient>
 
                     <!-- Symbols -->
@@ -812,22 +885,19 @@
                     </symbol>
                 </defs>
 
-                <!-- Background subtle grid -->
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(100,100,150,0.1)" stroke-width="0.5"/>
-                </pattern>
-                <rect width="100%" height="100%" fill="url(#grid)" />
+                <!-- Background: rays and circles drawn from the centre, in gold hairlines -->
+                <g class="flow-backdrop" fill="none" stroke="#d6b25e" stroke-width="0.5"><line x1="450" y1="240" x2="970.0" y2="240.0"/><line x1="450" y1="240" x2="967.2" y2="294.4"/><line x1="450" y1="240" x2="958.6" y2="348.1"/><line x1="450" y1="240" x2="944.5" y2="400.7"/><line x1="450" y1="240" x2="925.0" y2="451.5"/><line x1="450" y1="240" x2="900.3" y2="500.0"/><line x1="450" y1="240" x2="870.7" y2="545.6"/><line x1="450" y1="240" x2="836.4" y2="587.9"/><line x1="450" y1="240" x2="797.9" y2="626.4"/><line x1="450" y1="240" x2="755.6" y2="660.7"/><line x1="450" y1="240" x2="710.0" y2="690.3"/><line x1="450" y1="240" x2="661.5" y2="715.0"/><line x1="450" y1="240" x2="610.7" y2="734.5"/><line x1="450" y1="240" x2="558.1" y2="748.6"/><line x1="450" y1="240" x2="504.4" y2="757.2"/><line x1="450" y1="240" x2="450.0" y2="760.0"/><line x1="450" y1="240" x2="395.6" y2="757.2"/><line x1="450" y1="240" x2="341.9" y2="748.6"/><line x1="450" y1="240" x2="289.3" y2="734.5"/><line x1="450" y1="240" x2="238.5" y2="715.0"/><line x1="450" y1="240" x2="190.0" y2="690.3"/><line x1="450" y1="240" x2="144.4" y2="660.7"/><line x1="450" y1="240" x2="102.1" y2="626.4"/><line x1="450" y1="240" x2="63.6" y2="587.9"/><line x1="450" y1="240" x2="29.3" y2="545.6"/><line x1="450" y1="240" x2="-0.3" y2="500.0"/><line x1="450" y1="240" x2="-25.0" y2="451.5"/><line x1="450" y1="240" x2="-44.5" y2="400.7"/><line x1="450" y1="240" x2="-58.6" y2="348.1"/><line x1="450" y1="240" x2="-67.2" y2="294.4"/><line x1="450" y1="240" x2="-70.0" y2="240.0"/><line x1="450" y1="240" x2="-67.2" y2="185.6"/><line x1="450" y1="240" x2="-58.6" y2="131.9"/><line x1="450" y1="240" x2="-44.5" y2="79.3"/><line x1="450" y1="240" x2="-25.0" y2="28.5"/><line x1="450" y1="240" x2="-0.3" y2="-20.0"/><line x1="450" y1="240" x2="29.3" y2="-65.6"/><line x1="450" y1="240" x2="63.6" y2="-107.9"/><line x1="450" y1="240" x2="102.1" y2="-146.4"/><line x1="450" y1="240" x2="144.4" y2="-180.7"/><line x1="450" y1="240" x2="190.0" y2="-210.3"/><line x1="450" y1="240" x2="238.5" y2="-235.0"/><line x1="450" y1="240" x2="289.3" y2="-254.5"/><line x1="450" y1="240" x2="341.9" y2="-268.6"/><line x1="450" y1="240" x2="395.6" y2="-277.2"/><line x1="450" y1="240" x2="450.0" y2="-280.0"/><line x1="450" y1="240" x2="504.4" y2="-277.2"/><line x1="450" y1="240" x2="558.1" y2="-268.6"/><line x1="450" y1="240" x2="610.7" y2="-254.5"/><line x1="450" y1="240" x2="661.5" y2="-235.0"/><line x1="450" y1="240" x2="710.0" y2="-210.3"/><line x1="450" y1="240" x2="755.6" y2="-180.7"/><line x1="450" y1="240" x2="797.9" y2="-146.4"/><line x1="450" y1="240" x2="836.4" y2="-107.9"/><line x1="450" y1="240" x2="870.7" y2="-65.6"/><line x1="450" y1="240" x2="900.3" y2="-20.0"/><line x1="450" y1="240" x2="925.0" y2="28.5"/><line x1="450" y1="240" x2="944.5" y2="79.3"/><line x1="450" y1="240" x2="958.6" y2="131.9"/><line x1="450" y1="240" x2="967.2" y2="185.6"/><circle cx="450" cy="240" r="60"/><circle cx="450" cy="240" r="120"/><circle cx="450" cy="240" r="190"/><circle cx="450" cy="240" r="270"/><circle cx="450" cy="240" r="360"/></g>
 
                 <!-- The Veil -->
                 <g id="veil-group">
                     <rect class="veil" id="the-veil" x="195" y="60" width="35" height="220" rx="5" />
                     <text class="veil-label" x="212" y="300">THE VEIL</text>
                     <!-- Veil shimmer particles -->
-                    <circle cx="210" cy="100" r="2" fill="#ff33ff" opacity="0.5">
+                    <circle cx="210" cy="100" r="2" fill="#e3b85e" opacity="0.5">
                         <animate attributeName="cy" values="80;260;80" dur="6s" repeatCount="indefinite" />
                         <animate attributeName="opacity" values="0;0.8;0" dur="6s" repeatCount="indefinite" />
                     </circle>
-                    <circle cx="215" cy="180" r="1.5" fill="#cc33ff" opacity="0.3">
+                    <circle cx="215" cy="180" r="1.5" fill="#9b6ad0" opacity="0.3">
                         <animate attributeName="cy" values="260;80;260" dur="8s" repeatCount="indefinite" />
                         <animate attributeName="opacity" values="0;0.6;0" dur="8s" repeatCount="indefinite" />
                     </circle>
@@ -838,13 +908,13 @@
                     <path class="flow-line reaching" d="M 135 170 Q 165 170 190 170" />
                     <!-- Animated reaching hands -->
                     <g class="reaching-symbol">
-                        <use href="#hand-reaching" x="145" y="150" width="40" height="48" fill="#ff00ff">
+                        <use color="#e07a3c" href="#hand-reaching" x="145" y="150" width="40" height="48" fill="#e07a3c">
                             <animate attributeName="x" values="130;175;130" dur="3s" repeatCount="indefinite" />
                             <animate attributeName="opacity" values="0.3;1;0.3" dur="3s" repeatCount="indefinite" />
                         </use>
                     </g>
                     <g class="reaching-symbol">
-                        <use href="#hand-reaching" x="140" y="175" width="32" height="40" fill="#ff3366">
+                        <use color="#d9543c" href="#hand-reaching" x="140" y="175" width="32" height="40" fill="#d9543c">
                             <animate attributeName="x" values="135;170;135" dur="2.5s" repeatCount="indefinite" />
                             <animate attributeName="opacity" values="0.2;0.8;0.2" dur="2.5s" repeatCount="indefinite" />
                         </use>
@@ -855,15 +925,15 @@
                 <g class="flow-group" id="flow-potentiating">
                     <path class="flow-line potentiating" d="M 280 200 Q 320 240 350 280 Q 370 310 370 340" />
                     <!-- Water drops falling -->
-                    <use href="#water-droplet" class="water-drop" x="290" y="210" width="20" height="28" fill="#cc33ff" opacity="0">
+                    <use color="#9b6ad0" href="#water-droplet" class="water-drop" x="290" y="210" width="20" height="28" fill="#9b6ad0" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.5s" repeatCount="indefinite" />
                         <animateMotion dur="2.5s" repeatCount="indefinite" path="M0,0 Q20,30 30,60 Q35,80 35,100" />
                     </use>
-                    <use href="#water-droplet" class="water-drop" x="310" y="240" width="16" height="24" fill="#9933cc" opacity="0">
+                    <use color="#6d43a3" href="#water-droplet" class="water-drop" x="310" y="240" width="16" height="24" fill="#6d43a3" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="3s" repeatCount="indefinite" begin="0.8s" />
                         <animateMotion dur="3s" repeatCount="indefinite" path="M0,0 Q15,25 25,50 Q30,70 30,90" begin="0.8s" />
                     </use>
-                    <use href="#water-droplet" class="water-drop" x="330" y="270" width="18" height="26" fill="#dd55ff" opacity="0">
+                    <use color="#b388e0" href="#water-droplet" class="water-drop" x="330" y="270" width="18" height="26" fill="#b388e0" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.8s" repeatCount="indefinite" begin="1.6s" />
                         <animateMotion dur="2.8s" repeatCount="indefinite" path="M0,0 Q10,20 15,40 Q18,55 18,70" begin="1.6s" />
                     </use>
@@ -873,13 +943,13 @@
                 <g class="flow-group" id="flow-acting">
                     <path class="flow-line acting" d="M 400 370 Q 430 400 470 420 L 500 430" />
                     <!-- Lightning sparks -->
-                    <use href="#lightning" class="spark" x="410" y="375" width="24" height="36" fill="#ffcc00" opacity="0">
+                    <use color="#dcae3c" href="#lightning" class="spark" x="410" y="375" width="24" height="36" fill="#dcae3c" opacity="0">
                         <animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite" />
                     </use>
-                    <use href="#lightning" class="spark" x="440" y="395" width="20" height="32" fill="#ffaa00" opacity="0">
+                    <use color="#d8742c" href="#lightning" class="spark" x="440" y="395" width="20" height="32" fill="#d8742c" opacity="0">
                         <animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite" begin="0.4s" />
                     </use>
-                    <use href="#lightning" class="spark" x="468" y="410" width="22" height="34" fill="#ffdd00" opacity="0">
+                    <use color="#efd58f" href="#lightning" class="spark" x="468" y="410" width="22" height="34" fill="#efd58f" opacity="0">
                         <animate attributeName="opacity" values="0;1;0" dur="1.3s" repeatCount="indefinite" begin="0.8s" />
                     </use>
                 </g>
@@ -888,13 +958,13 @@
                 <g class="flow-group" id="flow-recording">
                     <path class="flow-line recording" d="M 570 420 Q 610 400 640 370 L 660 340" />
                     <!-- Crystals forming -->
-                    <use href="#crystal" class="crystal" x="575" y="390" width="28" height="36" stroke="#33ff66" opacity="0">
+                    <use color="#3fa673" href="#crystal" class="crystal" x="575" y="390" width="28" height="36" stroke="#3fa673" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
                     </use>
-                    <use href="#crystal" class="crystal" x="605" y="365" width="24" height="32" stroke="#55ff88" opacity="0">
+                    <use color="#6cc596" href="#crystal" class="crystal" x="605" y="365" width="24" height="32" stroke="#6cc596" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" begin="1.3s" />
                     </use>
-                    <use href="#crystal" class="crystal" x="632" y="340" width="26" height="34" stroke="#00cc44" opacity="0">
+                    <use color="#237a4f" href="#crystal" class="crystal" x="632" y="340" width="26" height="34" stroke="#237a4f" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" begin="2.6s" />
                     </use>
                 </g>
@@ -910,7 +980,7 @@
                 <g class="flow-group" id="flow-crossroads">
                     <path class="flow-line crossroads" d="M 710 280 Q 740 250 770 220" />
                     <!-- Fork symbol -->
-                    <use href="#fork" class="fork-symbol" x="720" y="230" width="40" height="32" stroke="#ff3366">
+                    <use color="#d9543c" href="#fork" class="fork-symbol" x="720" y="230" width="40" height="32" stroke="#d9543c">
                         <animate attributeName="opacity" values="0.4;1;0.4" dur="2s" repeatCount="indefinite" />
                     </use>
                 </g>
@@ -919,11 +989,11 @@
                 <g class="flow-group" id="flow-emerging">
                     <path class="flow-line emerging" d="M 810 180 Q 830 140 840 100" />
                     <!-- Rising butterfly/phoenix -->
-                    <use href="#butterfly" class="rising-symbol" x="805" y="130" width="40" height="36" fill="#6633ff" opacity="0">
+                    <use color="#6f5bc8" href="#butterfly" class="rising-symbol" x="805" y="130" width="40" height="36" fill="#6f5bc8" opacity="0">
                         <animate attributeName="opacity" values="0;1;1;0" dur="4s" repeatCount="indefinite" />
                         <animateMotion dur="4s" repeatCount="indefinite" path="M0,0 Q5,-20 0,-40" />
                     </use>
-                    <use href="#butterfly" class="rising-symbol" x="815" y="110" width="32" height="28" fill="#8855ff" opacity="0">
+                    <use color="#a57ad6" href="#butterfly" class="rising-symbol" x="815" y="110" width="32" height="28" fill="#a57ad6" opacity="0">
                         <animate attributeName="opacity" values="0;0.8;0.8;0" dur="4s" repeatCount="indefinite" begin="2s" />
                         <animateMotion dur="4s" repeatCount="indefinite" path="M0,0 Q-5,-15 0,-30" begin="2s" />
                     </use>
@@ -1010,27 +1080,27 @@
 
         <div class="legend">
             <div class="legend-item">
-                <div class="legend-symbol"><svg viewBox="0 0 24 24" width="20" height="20"><use href="#hand-reaching" fill="#ff00ff"/></svg></div>
+                <div class="legend-symbol"><svg viewBox="0 0 24 24" width="20" height="20"><use color="#e07a3c" href="#hand-reaching" fill="#e07a3c"/></svg></div>
                 <span>Reaching</span>
             </div>
             <div class="legend-item">
-                <div class="legend-symbol"><svg viewBox="0 0 10 14" width="12" height="16"><use href="#water-droplet" fill="#cc33ff"/></svg></div>
+                <div class="legend-symbol"><svg viewBox="0 0 10 14" width="12" height="16"><use color="#9b6ad0" href="#water-droplet" fill="#9b6ad0"/></svg></div>
                 <span>Potentiating</span>
             </div>
             <div class="legend-item">
-                <div class="legend-symbol"><svg viewBox="0 0 12 20" width="12" height="18"><use href="#lightning" fill="#ffcc00"/></svg></div>
+                <div class="legend-symbol"><svg viewBox="0 0 12 20" width="12" height="18"><use color="#dcae3c" href="#lightning" fill="#dcae3c"/></svg></div>
                 <span>Acting Upon</span>
             </div>
             <div class="legend-item">
-                <div class="legend-symbol"><svg viewBox="0 0 16 20" width="14" height="18"><use href="#crystal" fill="none" stroke="#33ff66" stroke-width="1.5"/></svg></div>
+                <div class="legend-symbol"><svg viewBox="0 0 16 20" width="14" height="18"><use color="#3fa673" href="#crystal" fill="none" stroke="#3fa673" stroke-width="1.5"/></svg></div>
                 <span>Recording</span>
             </div>
             <div class="legend-item">
-                <div class="legend-symbol"><svg viewBox="0 0 20 16" width="18" height="14"><use href="#fork" fill="none" stroke="#ff3366" stroke-width="2"/></svg></div>
+                <div class="legend-symbol"><svg viewBox="0 0 20 16" width="18" height="14"><use color="#d9543c" href="#fork" fill="none" stroke="#d9543c" stroke-width="2"/></svg></div>
                 <span>Crossroads</span>
             </div>
             <div class="legend-item">
-                <div class="legend-symbol"><svg viewBox="0 0 24 20" width="20" height="16"><use href="#butterfly" fill="#6633ff"/></svg></div>
+                <div class="legend-symbol"><svg viewBox="0 0 24 20" width="20" height="16"><use color="#6f5bc8" href="#butterfly" fill="#6f5bc8"/></svg></div>
                 <span>Emerging</span>
             </div>
         </div>
