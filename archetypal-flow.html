@@ -6,7 +6,7 @@
     <title>Archetypal Flow - The Process of Becoming</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Federo&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Federo&family=Poiret+One&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -25,31 +25,31 @@
 
         /* Thoth-inspired ground: night by default, parchment by day (follows the main page's toggle) */
         :root {
-            --gold: #d6b25e;
-            --gold-bright: #efd58f;
-            --gold-line: rgba(214, 178, 94, 0.35);
-            --gold-faint: rgba(214, 178, 94, 0.12);
+            --gold: #cfa64e;
+            --gold-bright: #ecd08a;
+            --gold-line: rgba(207, 166, 78, 0.45);
+            --gold-faint: rgba(207, 166, 78, 0.13);
             --vermilion: #d9532f;
             --amber: #dcae3c;
             --indigo: #4a4fb0;
             --mind: #d9543c;
             --body: #3fa673;
             --spirit: #9b6ad0;
-            --bg-primary: #0c0a12;
-            --bg-elevated: #221d2f;
-            --panel: rgba(20, 17, 29, 0.88);
-            --panel-solid: #16131f;
-            --text-primary: #f0e7d3;
-            --text-secondary: #cbbfa5;
-            --border-color: rgba(214, 178, 94, 0.28);
+            --bg-primary: #0a0908;
+            --bg-elevated: #1b1916;
+            --panel: rgba(12, 11, 10, 0.94);
+            --panel-solid: #12110f;
+            --text-primary: #efe7d4;
+            --text-secondary: #c8beaa;
+            --border-color: rgba(207, 166, 78, 0.35);
             --font-display: 'Federo', 'Josefin Sans', sans-serif;
             --font-label: 'Josefin Sans', sans-serif;
             --font-body: 'EB Garamond', Georgia, serif;
         }
 
         body.light-mode {
-            --gold: #8a6522;
-            --gold-bright: #6f4f15;
+            --gold: #8a6420;
+            --gold-bright: #6b4c12;
             --gold-line: rgba(138, 101, 34, 0.4);
             --gold-faint: rgba(138, 101, 34, 0.1);
             --vermilion: #b8401f;
@@ -58,13 +58,13 @@
             --mind: #b23a24;
             --body: #24774f;
             --spirit: #6c3fa3;
-            --bg-primary: #efe5cc;
+            --bg-primary: #ebe2cb;
             --bg-elevated: #efe4c8;
-            --panel: rgba(250, 244, 230, 0.92);
-            --panel-solid: #f7f0de;
-            --text-primary: #221c26;
-            --text-secondary: #463c3c;
-            --border-color: rgba(138, 101, 34, 0.35);
+            --panel: rgba(247, 241, 227, 0.95);
+            --panel-solid: #fbf7ee;
+            --text-primary: #141210;
+            --text-secondary: #3a342c;
+            --border-color: rgba(20, 18, 16, 0.35);
         }
 
         body::before {
@@ -72,13 +72,10 @@
             position: fixed;
             inset: 0;
             background:
-                radial-gradient(ellipse 70% 45% at 50% -5%, rgba(214, 178, 94, 0.16) 0%, transparent 70%),
-                radial-gradient(ellipse 45% 35% at 8% 30%, rgba(140, 86, 194, 0.14) 0%, transparent 70%),
-                radial-gradient(ellipse 40% 35% at 94% 50%, rgba(47, 148, 102, 0.12) 0%, transparent 70%),
-                radial-gradient(ellipse 50% 40% at 40% 100%, rgba(200, 55, 45, 0.11) 0%, transparent 70%),
-                repeating-conic-gradient(from 180deg at 50% -10%, var(--gold-faint) 0deg 0.35deg, transparent 0.35deg 4deg);
-            -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0.2) 100%);
-            mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 55%, rgba(0, 0, 0, 0.2) 100%);
+                radial-gradient(ellipse 60% 40% at 50% -4%, var(--gold-faint) 0%, transparent 70%),
+                repeating-conic-gradient(from 180deg at 50% -8%, var(--gold-faint) 0deg 2.5deg, transparent 2.5deg 5deg);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.12) 100%);
+            mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 45%, rgba(0, 0, 0, 0.12) 100%);
             z-index: -1;
             pointer-events: none;
         }
@@ -102,13 +99,37 @@
 
 
         h1 {
-            font-family: var(--font-display);
+            font-family: 'Poiret One', var(--font-display);
             font-weight: 400;
             text-align: center;
-            color: var(--gold);
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-            letter-spacing: 3px;
+            color: var(--gold-bright);
+            font-size: 2.1rem;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            letter-spacing: 7px;
+            -webkit-text-stroke: 0.5px currentColor;
+            position: relative;
+        }
+
+        body:not(.light-mode) h1 {
+            background: linear-gradient(180deg, #f6e1a4 0%, #d9b45f 42%, #8f6f2f 52%, #e6c675 70%, #f6e1a4 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 0.5px #d9b45f;
+        }
+
+        /* A short band of the seven colours under the title, set between gold rules */
+        h1::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            width: 210px;
+            height: 3px;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #c8372d 0 14.29%, #d8742c 14.29% 28.57%, #dcae3c 28.57% 42.86%, #2f9466 42.86% 57.14%, #2c78ae 57.14% 71.43%, #4a4fb0 71.43% 85.71%, #8c56c2 85.71% 100%);
+            box-shadow: 0 -3px 0 -1px var(--gold-line), 0 3px 0 -1px var(--gold-line);
         }
 
         .subtitle {
@@ -139,7 +160,7 @@
             font-family: var(--font-label);
             font-size: 0.85rem;
             cursor: pointer;
-            border-radius: 6px;
+            border-radius: 0;
             transition: all 0.3s ease;
             text-transform: uppercase;
             letter-spacing: 2px;
@@ -171,7 +192,7 @@
             width: 100%;
             background: var(--panel);
             border: 1px solid var(--border-color);
-            border-radius: 12px;
+            border-radius: 0;
             padding: 20px;
             margin-bottom: 20px;
             position: relative;
@@ -382,7 +403,7 @@
         .info-panel {
             background: var(--panel);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 0;
             padding: 20px;
             min-height: 180px;
             transition: all 0.5s ease;
@@ -427,7 +448,7 @@
             text-align: center;
             padding: 10px;
             background: var(--bg-elevated);
-            border-radius: 6px;
+            border-radius: 0;
             flex: 1;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -464,7 +485,7 @@
             transform: translateX(-50%);
             background: var(--panel-solid);
             border: 1px solid var(--gold);
-            border-radius: 8px;
+            border-radius: 0;
             padding: 12px 20px;
             width: 90%;
             max-width: 600px;
@@ -518,7 +539,7 @@
         .card-modal-content {
             background: var(--panel-solid);
             border: 2px solid;
-            border-radius: 12px;
+            border-radius: 0;
             padding: 30px;
             max-width: 500px;
             width: 100%;
@@ -596,7 +617,7 @@
         .modal-card-image {
             width: 160px;
             height: auto;
-            border-radius: 8px;
+            border-radius: 0;
             border: 2px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
             float: right;
@@ -636,7 +657,7 @@
             font-family: var(--font-label);
             font-size: 0.75rem;
             letter-spacing: 1px;
-            border-radius: 4px;
+            border-radius: 0;
             transition: all 0.3s ease;
         }
 
@@ -669,7 +690,7 @@
             margin-top: 20px;
             padding: 15px;
             background: var(--panel);
-            border-radius: 8px;
+            border-radius: 0;
         }
 
         .legend-item {

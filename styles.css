@@ -2109,3 +2109,579 @@ body.light-mode #detail-card-image[src*="/ra/"] {
     text-overflow: clip;
     line-height: 1.3;
 }
+
+/* ==========================================================================
+   Second pass: Art Deco ink
+   The Thoth night and its seven jewel colours, set in the black-and-white
+   pen-and-ink manner of the Ra/Fathman cards, with Art Deco geometry:
+   stepped corners, sunbursts, a diamond lattice and speed-line rules.
+   Every shape is drawn here in CSS or SVG; no deck artwork is used.
+   ========================================================================== */
+
+:root {
+    --ink: #0d0c0b;
+    --paper: #f1e9d6;
+    --plate: #0f0e0c;
+    --plate-text: #efe7d4;
+    --mat: #12110f;
+    --line: rgba(241, 233, 214, 0.5);
+    --line-faint: rgba(241, 233, 214, 0.1);
+
+    --gold: #cfa64e;
+    --gold-bright: #ecd08a;
+    --gold-dim: #8a6c2e;
+    --gold-line: rgba(207, 166, 78, 0.45);
+    --gold-faint: rgba(207, 166, 78, 0.13);
+    --metal: linear-gradient(180deg, #f6e1a4 0%, #d9b45f 42%, #8f6f2f 52%, #e6c675 70%, #f6e1a4 100%);
+
+    --bg-primary: #0a0908;
+    --bg-secondary: #100f0d;
+    --bg-card: #141210;
+    --bg-elevated: #1b1916;
+    --panel: rgba(12, 11, 10, 0.94);
+
+    --text-primary: #efe7d4;
+    --text-secondary: #c8beaa;
+    --text-muted: #8b8371;
+    --border-color: rgba(207, 166, 78, 0.35);
+
+    --rays-opacity: 0.5;
+    --pattern-opacity: 0.07;
+    --prism-opacity: 0.5;
+
+    --font-title: 'Poiret One', 'Federo', sans-serif;
+    --font-display: 'Federo', 'Josefin Sans', sans-serif;
+}
+
+/* Day: the paper and black ink of the Ra/Fathman deck, with the same gold and colour */
+body.light-mode {
+    --ink: #141210;
+    --paper: #f4eddc;
+    --mat: #fbf7ee;
+    --line: rgba(20, 18, 16, 0.78);
+    --line-faint: rgba(20, 18, 16, 0.09);
+
+    --gold: #8a6420;
+    --gold-bright: #6b4c12;
+    --gold-dim: #a8884a;
+    --gold-line: rgba(138, 100, 32, 0.5);
+    --gold-faint: rgba(138, 100, 32, 0.12);
+
+    --bg-primary: #ebe2cb;
+    --bg-secondary: #f3ecda;
+    --bg-card: #fbf7ee;
+    --bg-elevated: #efe6d0;
+    --panel: rgba(247, 241, 227, 0.95);
+
+    --text-primary: #141210;
+    --text-secondary: #3a342c;
+    --text-muted: #6d6454;
+    --border-color: rgba(20, 18, 16, 0.35);
+
+    --rays-opacity: 0.4;
+    --pattern-opacity: 0.09;
+    --prism-opacity: 0.35;
+}
+
+/* Ground: a broad Deco sunburst rising from the top of the page */
+body::before {
+    background:
+        radial-gradient(ellipse 60% 40% at 50% -4%, var(--gold-faint) 0%, transparent 70%),
+        repeating-conic-gradient(from 180deg at 50% -8%, var(--gold-faint) 0deg 2.5deg, transparent 2.5deg 5deg);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, var(--rays-opacity)) 45%, rgba(0, 0, 0, 0.12) 100%);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, var(--rays-opacity)) 45%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+/* A Deco diamond lattice over everything, drawn in gold */
+body::after,
+body.light-mode::after {
+    background: var(--gold);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96' fill='none' stroke='white' stroke-width='0.9'%3E%3Cpath d='M0 0 L56 96 M56 0 L0 96'/%3E%3Cpath d='M5 0 L56 87.4 M0 8.6 L51 96 M51 0 L0 87.4 M56 8.6 L5 96' opacity='.45'/%3E%3Cpath d='M28 42 L32 48 L28 54 L24 48 Z' fill='white'/%3E%3Cpath d='M0 -4 L3 0 L0 4 M56 -4 L53 0 L56 4 M0 92 L3 96 M56 92 L53 96' fill='white'/%3E%3Cpath d='M28 4 V18 M28 78 V92' opacity='.6'/%3E%3C/svg%3E") center top / 56px 96px repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='96' viewBox='0 0 56 96' fill='none' stroke='white' stroke-width='0.9'%3E%3Cpath d='M0 0 L56 96 M56 0 L0 96'/%3E%3Cpath d='M5 0 L56 87.4 M0 8.6 L51 96 M51 0 L0 87.4 M56 8.6 L5 96' opacity='.45'/%3E%3Cpath d='M28 42 L32 48 L28 54 L24 48 Z' fill='white'/%3E%3Cpath d='M0 -4 L3 0 L0 4 M56 -4 L53 0 L56 4 M0 92 L3 96 M56 92 L53 96' fill='white'/%3E%3Cpath d='M28 4 V18 M28 78 V92' opacity='.6'/%3E%3C/svg%3E") center top / 56px 96px repeat;
+    filter: none;
+}
+
+/* Header: a black plate with a sunburst behind the title and a band of the seven colours */
+.app-header {
+    background: var(--plate);
+    border-bottom: none;
+    box-shadow: 0 1px 0 var(--gold-line), 0 8px 24px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+
+.app-header::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    width: 620px;
+    height: 160px;
+    transform: translateX(-50%);
+    background: repeating-conic-gradient(from 270deg at 50% 100%, rgba(207, 166, 78, 0.16) 0deg 3deg, transparent 3deg 6deg);
+    -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 30%, transparent 75%);
+    mask-image: radial-gradient(ellipse 50% 100% at 50% 100%, #000 30%, transparent 75%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.app-header::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--scarlet) 0.000% 14.286%, var(--orange) 14.286% 28.571%, var(--amber) 28.571% 42.857%, var(--emerald) 42.857% 57.143%, var(--sea) 57.143% 71.429%, var(--indigo) 71.429% 85.714%, var(--violet) 85.714% 100.000%);
+    box-shadow: 0 -2px 0 var(--plate), 0 -3px 0 rgba(207, 166, 78, 0.55);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.app-header > * {
+    position: relative;
+    z-index: 1;
+}
+
+.app-title {
+    font-family: var(--font-title);
+    font-weight: 400;
+    font-size: 1.75rem;
+    letter-spacing: 7px;
+    color: #ecd08a;
+    background: var(--metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0.6px #d9b45f;
+}
+
+.app-header .header-button {
+    background: var(--plate);
+    color: #cfa64e;
+    border: 1px solid rgba(207, 166, 78, 0.6);
+    box-shadow: inset 0 0 0 3px var(--plate), inset 0 0 0 4px rgba(207, 166, 78, 0.18);
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+
+.app-header .header-button:hover {
+    background: rgba(207, 166, 78, 0.12);
+    color: #ecd08a;
+    border-color: #cfa64e;
+}
+
+.app-header .home-icon,
+.app-header .flow-icon {
+    color: #ecd08a;
+}
+
+/* Panels: a hairline frame with a second rule inside, and stepped Deco corners */
+#grid-view,
+#focused-view,
+#detail-view {
+    background: var(--panel);
+    border: 1px solid var(--gold-line);
+    border-radius: 0;
+    box-shadow: var(--shadow-soft);
+    outline: 1px solid var(--gold-faint);
+    outline-offset: -7px;
+}
+
+#grid-view::after,
+#focused-view::after,
+#detail-view::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: var(--gold);
+    -webkit-mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform=''%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") left top / 48px 48px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform='translate(48 0) scale(-1 1)'%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") right top / 48px 48px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform='translate(0 48) scale(1 -1)'%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") left bottom / 48px 48px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform='translate(48 48) scale(-1 -1)'%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") right bottom / 48px 48px no-repeat;
+    mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform=''%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") left top / 48px 48px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform='translate(48 0) scale(-1 1)'%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") right top / 48px 48px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform='translate(0 48) scale(1 -1)'%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") left bottom / 48px 48px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='none' stroke='white' stroke-width='1.3'%3E%3Cg transform='translate(48 48) scale(-1 -1)'%3E%3Cpath d='M1 46 V1 H46'/%3E%3Cpath d='M6 46 V16 H16 V6 H46'/%3E%3Cpath d='M11 46 V21 H21 V11 H46' opacity='.55'/%3E%3Cpath d='M28 22 L32 26 L28 30 L24 26 Z' fill='white'/%3E%3C/g%3E%3C/svg%3E") right bottom / 48px 48px no-repeat;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#grid-view::before {
+    background: radial-gradient(ellipse 55% 100% at 50% 0%, var(--gold-faint), transparent 70%);
+    border-radius: 0;
+}
+
+/* Column headings: black title plates, a bar of the position's colour on top,
+   and a small jewel of that colour set in the lower edge */
+.column-header {
+    position: relative;
+    background:
+        repeating-linear-gradient(135deg, rgba(241, 233, 214, 0.035) 0 1px, transparent 1px 5px),
+        var(--plate);
+    color: var(--plate-text);
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--gold-line));
+    border-top: 3px solid var(--tone);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 3px var(--plate), inset 0 0 0 4px color-mix(in srgb, var(--tone) 40%, transparent);
+    overflow: visible;
+}
+
+.column-header::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    width: 8px;
+    height: 8px;
+    transform: translateX(-50%) rotate(45deg);
+    background: var(--tone);
+    border: 1px solid var(--plate);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone) 60%, transparent);
+}
+
+.column-header:hover {
+    background:
+        repeating-linear-gradient(135deg, rgba(241, 233, 214, 0.05) 0 1px, transparent 1px 5px),
+        color-mix(in srgb, var(--tone) 22%, var(--plate));
+    color: #fff8e6;
+    border-color: var(--tone);
+}
+
+/* Row headings: tall black plates shaded with fine hatching, like an engraving */
+.row-header,
+.row-header.mobile-position {
+    background:
+        repeating-linear-gradient(135deg, rgba(241, 233, 214, 0.045) 0 1px, transparent 1px 5px),
+        var(--plate);
+    color: color-mix(in srgb, var(--tone) 78%, #ffffff);
+    font-weight: 700;
+    border: 1px solid color-mix(in srgb, var(--tone) 50%, var(--gold-line));
+    border-left: 3px solid var(--tone);
+    border-radius: 0;
+    box-shadow: inset 4px 0 0 0 var(--plate), inset 5px 0 0 0 color-mix(in srgb, var(--tone) 70%, transparent);
+}
+
+.row-header.mobile-position {
+    color: var(--plate-text);
+}
+
+.row-header:hover {
+    background:
+        repeating-linear-gradient(135deg, rgba(241, 233, 214, 0.06) 0 1px, transparent 1px 5px),
+        color-mix(in srgb, var(--tone) 20%, var(--plate));
+    color: #fff8e6;
+    border-color: var(--tone);
+}
+
+/* Card cells: a mat with a coloured inner rule and stepped gold corner marks */
+.card-cell,
+.card-cell.mobile-card {
+    background: var(--mat) !important;
+    border: 1px solid var(--gold-line);
+    border-radius: 0;
+    box-shadow: inset 0 0 0 4px var(--mat), inset 0 0 0 5px color-mix(in srgb, var(--cycle-tone) 55%, transparent);
+}
+
+.card-cell::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    background: var(--gold);
+    -webkit-mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform=''%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") left top / 16px 16px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform='translate(16 0) scale(-1 1)'%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") right top / 16px 16px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform='translate(0 16) scale(1 -1)'%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") left bottom / 16px 16px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform='translate(16 16) scale(-1 -1)'%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") right bottom / 16px 16px no-repeat;
+    mask:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform=''%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") left top / 16px 16px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform='translate(16 0) scale(-1 1)'%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") right top / 16px 16px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform='translate(0 16) scale(1 -1)'%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") left bottom / 16px 16px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='1.2'%3E%3Cg transform='translate(16 16) scale(-1 -1)'%3E%3Cpath d='M1 14 V1 H14'/%3E%3Cpath d='M4 14 V4 H14' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") right bottom / 16px 16px no-repeat;
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.card-cell:hover {
+    border-color: var(--gold);
+    box-shadow:
+        inset 0 0 0 4px var(--mat),
+        inset 0 0 0 5px var(--cycle-tone),
+        var(--shadow-lift);
+}
+
+.card-cell img,
+.card-small img {
+    border: none;
+    border-radius: 0;
+    outline: 1px solid var(--line-faint);
+    outline-offset: 2px;
+}
+
+/* The Ra/Fathman cards stay true black ink on white paper */
+.card-cell img[src*="/ra/"],
+.card-small img[src*="/ra/"],
+#detail-card-image[src*="/ra/"],
+body.light-mode .card-cell img[src*="/ra/"],
+body.light-mode .card-small img[src*="/ra/"],
+body.light-mode #detail-card-image[src*="/ra/"] {
+    filter: grayscale(1) contrast(1.06);
+}
+
+.card-name {
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    border-top: 1px solid var(--gold-line);
+    box-shadow: 0 -4px 0 -3px var(--gold-faint);
+}
+
+.card-cell:hover .card-name {
+    color: var(--gold-bright);
+}
+
+.card-placeholder {
+    border: 1px dashed var(--gold-faint);
+}
+
+.card-placeholder::before {
+    display: none;
+}
+
+/* The Fool: a prism sunburst of the seven colours around a framed card */
+.fool-container::before {
+    width: 520px;
+    height: 520px;
+    background: conic-gradient(from 0deg, color-mix(in srgb, var(--scarlet) 55%, transparent) 0.000deg 6.429deg, transparent 6.429deg 12.857deg, color-mix(in srgb, var(--orange) 55%, transparent) 12.857deg 19.286deg, transparent 19.286deg 25.714deg, color-mix(in srgb, var(--amber) 55%, transparent) 25.714deg 32.143deg, transparent 32.143deg 38.571deg, color-mix(in srgb, var(--emerald) 55%, transparent) 38.571deg 45.000deg, transparent 45.000deg 51.429deg, color-mix(in srgb, var(--sea) 55%, transparent) 51.429deg 57.857deg, transparent 57.857deg 64.286deg, color-mix(in srgb, var(--indigo) 55%, transparent) 64.286deg 70.714deg, transparent 70.714deg 77.143deg, color-mix(in srgb, var(--violet) 55%, transparent) 77.143deg 83.571deg, transparent 83.571deg 90.000deg, color-mix(in srgb, var(--scarlet) 55%, transparent) 90.000deg 96.429deg, transparent 96.429deg 102.857deg, color-mix(in srgb, var(--orange) 55%, transparent) 102.857deg 109.286deg, transparent 109.286deg 115.714deg, color-mix(in srgb, var(--amber) 55%, transparent) 115.714deg 122.143deg, transparent 122.143deg 128.571deg, color-mix(in srgb, var(--emerald) 55%, transparent) 128.571deg 135.000deg, transparent 135.000deg 141.429deg, color-mix(in srgb, var(--sea) 55%, transparent) 141.429deg 147.857deg, transparent 147.857deg 154.286deg, color-mix(in srgb, var(--indigo) 55%, transparent) 154.286deg 160.714deg, transparent 160.714deg 167.143deg, color-mix(in srgb, var(--violet) 55%, transparent) 167.143deg 173.571deg, transparent 173.571deg 180.000deg, color-mix(in srgb, var(--scarlet) 55%, transparent) 180.000deg 186.429deg, transparent 186.429deg 192.857deg, color-mix(in srgb, var(--orange) 55%, transparent) 192.857deg 199.286deg, transparent 199.286deg 205.714deg, color-mix(in srgb, var(--amber) 55%, transparent) 205.714deg 212.143deg, transparent 212.143deg 218.571deg, color-mix(in srgb, var(--emerald) 55%, transparent) 218.571deg 225.000deg, transparent 225.000deg 231.429deg, color-mix(in srgb, var(--sea) 55%, transparent) 231.429deg 237.857deg, transparent 237.857deg 244.286deg, color-mix(in srgb, var(--indigo) 55%, transparent) 244.286deg 250.714deg, transparent 250.714deg 257.143deg, color-mix(in srgb, var(--violet) 55%, transparent) 257.143deg 263.571deg, transparent 263.571deg 270.000deg, color-mix(in srgb, var(--scarlet) 55%, transparent) 270.000deg 276.429deg, transparent 276.429deg 282.857deg, color-mix(in srgb, var(--orange) 55%, transparent) 282.857deg 289.286deg, transparent 289.286deg 295.714deg, color-mix(in srgb, var(--amber) 55%, transparent) 295.714deg 302.143deg, transparent 302.143deg 308.571deg, color-mix(in srgb, var(--emerald) 55%, transparent) 308.571deg 315.000deg, transparent 315.000deg 321.429deg, color-mix(in srgb, var(--sea) 55%, transparent) 321.429deg 327.857deg, transparent 327.857deg 334.286deg, color-mix(in srgb, var(--indigo) 55%, transparent) 334.286deg 340.714deg, transparent 340.714deg 347.143deg, color-mix(in srgb, var(--violet) 55%, transparent) 347.143deg 353.571deg, transparent 353.571deg 360.000deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 24%, #000 32%, rgba(0, 0, 0, 0.6) 50%, transparent 70%);
+    mask-image: radial-gradient(circle, transparent 24%, #000 32%, rgba(0, 0, 0, 0.6) 50%, transparent 70%);
+    opacity: var(--prism-opacity);
+}
+
+.card-small {
+    background: var(--mat);
+    border: 1px solid var(--gold);
+    border-radius: 0;
+    box-shadow:
+        inset 0 0 0 5px var(--mat),
+        inset 0 0 0 6px var(--gold-line),
+        0 0 0 5px var(--bg-primary),
+        0 0 0 6px var(--gold-line),
+        var(--shadow-soft);
+}
+
+.card-small:hover {
+    box-shadow:
+        inset 0 0 0 5px var(--mat),
+        inset 0 0 0 6px var(--gold),
+        0 0 0 5px var(--bg-primary),
+        0 0 0 6px var(--gold),
+        var(--shadow-lift);
+}
+
+.card-small p {
+    font-family: var(--font-title);
+    font-size: 1.15em;
+    letter-spacing: 5px;
+}
+
+/* Page titles: thin Deco capitals in metal gold, over a rising half sun */
+#focused-title,
+#detail-title {
+    font-family: var(--font-title);
+    font-weight: 400;
+    letter-spacing: 6px;
+    color: var(--gold-bright);
+}
+
+body:not(.light-mode) #focused-title,
+body:not(.light-mode) #detail-title,
+body:not(.light-mode) .card-small p {
+    background: var(--metal);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#focused-title::after {
+    width: 240px;
+    height: 34px;
+    bottom: -34px;
+    background: var(--gold);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='34' viewBox='0 0 240 34' fill='none' stroke='white' stroke-width='1.2'%3E%3Cpath d='M70 30 H170'/%3E%3Cpath d='M88 30 A22 22 0 0 1 132 30' /%3E%3Cpath d='M98 30 A12 12 0 0 1 122 30' fill='white'/%3E%3Cpath d='M110 30 L138.98 22.24'/%3E%3Cpath d='M110 30 L135.98 15.00'/%3E%3Cpath d='M110 30 L131.21 8.79'/%3E%3Cpath d='M110 30 L125.00 4.02'/%3E%3Cpath d='M110 30 L117.76 1.02'/%3E%3Cpath d='M110 30 L110.00 0.00'/%3E%3Cpath d='M110 30 L102.24 1.02'/%3E%3Cpath d='M110 30 L95.00 4.02'/%3E%3Cpath d='M110 30 L88.79 8.79'/%3E%3Cpath d='M110 30 L84.02 15.00'/%3E%3Cpath d='M110 30 L81.02 22.24'/%3E%3Cpath d='M0 30 H60 M10 25 H60 M24 20 H60 M180 30 H240 M180 25 H230 M180 20 H216'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='34' viewBox='0 0 240 34' fill='none' stroke='white' stroke-width='1.2'%3E%3Cpath d='M70 30 H170'/%3E%3Cpath d='M88 30 A22 22 0 0 1 132 30' /%3E%3Cpath d='M98 30 A12 12 0 0 1 122 30' fill='white'/%3E%3Cpath d='M110 30 L138.98 22.24'/%3E%3Cpath d='M110 30 L135.98 15.00'/%3E%3Cpath d='M110 30 L131.21 8.79'/%3E%3Cpath d='M110 30 L125.00 4.02'/%3E%3Cpath d='M110 30 L117.76 1.02'/%3E%3Cpath d='M110 30 L110.00 0.00'/%3E%3Cpath d='M110 30 L102.24 1.02'/%3E%3Cpath d='M110 30 L95.00 4.02'/%3E%3Cpath d='M110 30 L88.79 8.79'/%3E%3Cpath d='M110 30 L84.02 15.00'/%3E%3Cpath d='M110 30 L81.02 22.24'/%3E%3Cpath d='M0 30 H60 M10 25 H60 M24 20 H60 M180 30 H240 M180 25 H230 M180 20 H216'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Detail page: the card in a double gold frame, before a crisp prism sunburst
+   and rings of fine gold */
+.card-image-container::before {
+    width: min(600px, 125%);
+    background: conic-gradient(from 0deg, color-mix(in srgb, var(--scarlet) 70%, transparent) 0.000deg 7.500deg, transparent 7.500deg 15.000deg, color-mix(in srgb, var(--orange) 70%, transparent) 15.000deg 22.500deg, transparent 22.500deg 30.000deg, color-mix(in srgb, var(--amber) 70%, transparent) 30.000deg 37.500deg, transparent 37.500deg 45.000deg, color-mix(in srgb, var(--emerald) 70%, transparent) 45.000deg 52.500deg, transparent 52.500deg 60.000deg, color-mix(in srgb, var(--sea) 70%, transparent) 60.000deg 67.500deg, transparent 67.500deg 75.000deg, color-mix(in srgb, var(--indigo) 70%, transparent) 75.000deg 82.500deg, transparent 82.500deg 90.000deg, color-mix(in srgb, var(--violet) 70%, transparent) 90.000deg 97.500deg, transparent 97.500deg 105.000deg, color-mix(in srgb, var(--scarlet) 70%, transparent) 105.000deg 112.500deg, transparent 112.500deg 120.000deg, color-mix(in srgb, var(--orange) 70%, transparent) 120.000deg 127.500deg, transparent 127.500deg 135.000deg, color-mix(in srgb, var(--amber) 70%, transparent) 135.000deg 142.500deg, transparent 142.500deg 150.000deg, color-mix(in srgb, var(--emerald) 70%, transparent) 150.000deg 157.500deg, transparent 157.500deg 165.000deg, color-mix(in srgb, var(--sea) 70%, transparent) 165.000deg 172.500deg, transparent 172.500deg 180.000deg, color-mix(in srgb, var(--indigo) 70%, transparent) 180.000deg 187.500deg, transparent 187.500deg 195.000deg, color-mix(in srgb, var(--violet) 70%, transparent) 195.000deg 202.500deg, transparent 202.500deg 210.000deg, color-mix(in srgb, var(--scarlet) 70%, transparent) 210.000deg 217.500deg, transparent 217.500deg 225.000deg, color-mix(in srgb, var(--orange) 70%, transparent) 225.000deg 232.500deg, transparent 232.500deg 240.000deg, color-mix(in srgb, var(--amber) 70%, transparent) 240.000deg 247.500deg, transparent 247.500deg 255.000deg, color-mix(in srgb, var(--emerald) 70%, transparent) 255.000deg 262.500deg, transparent 262.500deg 270.000deg, color-mix(in srgb, var(--sea) 70%, transparent) 270.000deg 277.500deg, transparent 277.500deg 285.000deg, color-mix(in srgb, var(--indigo) 70%, transparent) 285.000deg 292.500deg, transparent 292.500deg 300.000deg, color-mix(in srgb, var(--violet) 70%, transparent) 300.000deg 307.500deg, transparent 307.500deg 315.000deg, color-mix(in srgb, var(--scarlet) 70%, transparent) 315.000deg 322.500deg, transparent 322.500deg 330.000deg, color-mix(in srgb, var(--orange) 70%, transparent) 330.000deg 337.500deg, transparent 337.500deg 345.000deg, color-mix(in srgb, var(--amber) 70%, transparent) 345.000deg 352.500deg, transparent 352.500deg 360.000deg);
+    filter: none;
+    opacity: var(--prism-opacity);
+    -webkit-mask-image: radial-gradient(circle, transparent 26%, #000 34%, rgba(0, 0, 0, 0.5) 52%, transparent 70%);
+    mask-image: radial-gradient(circle, transparent 26%, #000 34%, rgba(0, 0, 0, 0.5) 52%, transparent 70%);
+}
+
+.card-image-container::after {
+    width: min(560px, 118%);
+    background: repeating-radial-gradient(circle, transparent 0 15px, var(--gold-line) 15px 16px);
+    -webkit-mask-image: radial-gradient(circle, transparent 30%, #000 36%, #000 44%, transparent 50%);
+    mask-image: radial-gradient(circle, transparent 30%, #000 36%, #000 44%, transparent 50%);
+    opacity: 0.9;
+}
+
+#detail-card-image {
+    border: 1px solid var(--gold);
+    border-radius: 0;
+    padding: 0;
+    background: var(--paper);
+    box-shadow:
+        0 0 0 6px var(--mat),
+        0 0 0 7px var(--gold),
+        0 0 0 12px var(--mat),
+        0 0 0 13px var(--gold-line),
+        var(--shadow-lift);
+}
+
+/* Reading headings: bold capitals between Deco speed lines */
+.card-description h3 {
+    font-weight: 700;
+    letter-spacing: 4px;
+}
+
+.card-description h3::before,
+.card-description h3::after {
+    height: 9px;
+    background:
+        linear-gradient(var(--gold-line), var(--gold-line)) right top / 100% 1px no-repeat,
+        linear-gradient(var(--gold-line), var(--gold-line)) right center / 70% 1px no-repeat,
+        linear-gradient(var(--gold-line), var(--gold-line)) right bottom / 40% 1px no-repeat;
+}
+
+.card-description h3::after {
+    background:
+        linear-gradient(var(--gold-line), var(--gold-line)) left top / 100% 1px no-repeat,
+        linear-gradient(var(--gold-line), var(--gold-line)) left center / 70% 1px no-repeat,
+        linear-gradient(var(--gold-line), var(--gold-line)) left bottom / 40% 1px no-repeat;
+}
+
+.card-description div,
+.focused-description,
+.cycle-description,
+.position-description {
+    background: color-mix(in srgb, var(--bg-card) 88%, transparent);
+    border: 1px solid var(--gold-line);
+    border-radius: 0;
+    outline: 1px solid var(--gold-faint);
+    outline-offset: -5px;
+}
+
+.card-description div div {
+    outline: none;
+}
+
+.card-description .ra-quote {
+    border-left: 3px double var(--gold);
+}
+
+/* Buttons inside the pages: square Deco plates */
+.nav-arrow,
+.nav-button {
+    border-radius: 0;
+    font-weight: 700;
+    letter-spacing: 2px;
+    box-shadow: inset 0 0 0 3px var(--bg-secondary), inset 0 0 0 4px var(--gold-faint);
+}
+
+.grid-deck-selector label,
+.deck-selector label,
+.deck-labels,
+.grid-deck-selector .deck-labels {
+    font-weight: 700;
+}
+
+@media (max-width: 500px), (max-width: 768px) and (orientation: portrait) {
+    .app-title {
+        font-size: 1rem;
+        letter-spacing: 3px;
+    }
+
+    .app-header::before {
+        width: 360px;
+        height: 110px;
+    }
+
+    #grid-view::after,
+    #focused-view::after,
+    #detail-view::after {
+        inset: 3px;
+        -webkit-mask-size: 30px 30px;
+        mask-size: 30px 30px;
+    }
+
+    .column-header {
+        letter-spacing: 1.5px;
+    }
+
+    .column-header::after {
+        width: 6px;
+        height: 6px;
+        bottom: -4px;
+    }
+
+    .card-cell::before {
+        inset: 1px;
+        -webkit-mask-size: 11px 11px;
+        mask-size: 11px 11px;
+    }
+
+    .card-cell.mobile-card .card-name {
+        letter-spacing: 0.5px;
+    }
+
+    .fool-container::before {
+        width: 340px;
+        height: 340px;
+    }
+
+    #focused-title::after {
+        width: 180px;
+        bottom: -28px;
+    }
+
+    .card-image-container::before {
+        width: min(420px, 125%);
+    }
+
+    .card-image-container::after {
+        width: min(400px, 118%);
+        background: repeating-radial-gradient(circle, transparent 0 11px, var(--gold-line) 11px 12px);
+    }
+
+    #detail-card-image {
+        box-shadow:
+            0 0 0 4px var(--mat),
+            0 0 0 5px var(--gold),
+            0 0 0 8px var(--mat),
+            0 0 0 9px var(--gold-line),
+            var(--shadow-lift);
+    }
+}
+
+/* The thin Deco capitals get a hairline stroke so they hold up at small sizes */
+#focused-title,
+#detail-title,
+.card-small p {
+    -webkit-text-stroke: 0.5px currentColor;
+}
+
+body:not(.light-mode) #focused-title,
+body:not(.light-mode) #detail-title,
+body:not(.light-mode) .card-small p {
+    -webkit-text-stroke: 0.5px #d9b45f;
+}
